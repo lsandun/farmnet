@@ -130,32 +130,40 @@ class ListingDetailScreen extends ConsumerWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        Column(
-                          children: [
-                            Text(
-                              'Price',
-                              style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '$currency $price / $unit',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                            ),
-                          ],
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Price',
+                                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$currency $price / $unit',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
                         Container(height: 40, width: 1, color: Colors.grey[300]),
-                        Column(
-                          children: [
-                            Text(
-                              'Quantity',
-                              style: TextStyle(color: Colors.grey[600], fontSize: 14),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              '$quantity $unit',
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                            ),
-                          ],
+                        Expanded(
+                          child: Column(
+                            children: [
+                              Text(
+                                'Quantity',
+                                style: TextStyle(color: Colors.grey[600], fontSize: 14),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                '$quantity $unit',
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ],
+                          ),
                         ),
                       ],
                     ),

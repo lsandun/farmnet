@@ -48,6 +48,21 @@ class OrderController extends Controller
     }
 
     /**
+     * Get orders for the authenticated buyer.
+     */
+    public function getBuyerOrders(Request $request)
+    {
+        $user = Auth::user();
+
+        $orders = Order::where('buyer_id', $user->id)
+            ->with(['listing.farmer']) // Load Listing and Farmer details
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        return response()->json($orders);
+    }
+
+    /**
      * Update the order status.
      */
     public function updateStatus(Request $request, $id)

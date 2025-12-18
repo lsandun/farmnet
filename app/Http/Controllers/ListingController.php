@@ -14,18 +14,35 @@ class ListingController extends Controller
      */
     public function index(Request $request)
     {
-        $query = Listing::with(['farmer', 'category']);
+        // Start with Active listings only
+        $query = Listing::with(['farmer', 'category'])
+            ->where('status', 'posted'); // Display only 'posted' listings
 
-        // Filtering
+        // Filter: Category
         if ($request->has('category_id')) {
             $query->where('category_id', $request->category_id);
         }
 
-        if ($request->has('farmer_id')) {
-            $query->where('farmer_id', $request->farmer_id);
+        // Filter: District
+        if ($request->has('district') && !empty($request->district)) {
+            $query->where('pickup_district', $request->district);
         }
 
-        if ($request->has('search')) {
+        // Filter: Price Range
+        if ($request->has('min_price') && !is_null($request->min_price)) {
+            $query->where('price_per_unit', '>=', $request->min_price);
+        }
+        if ($request->has('max_price') && !is_null($request->max_price)) {
+            $query->where('price_per_unit', '<=', $request->max_price);
+        }
+
+        // Filter: Minimum Quantity
+        if ($request->has('min_qty') && !is_null($request->min_qty)) {
+            $query->where('quantity', '>=', $request->min_qty);
+        }
+
+        // Filter: Search (Title or Description)
+        if ($request->has('search') && !empty($request->search)) {
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('title', 'like', "%{$search}%")
@@ -34,21 +51,28 @@ class ListingController extends Controller
         }
 
         // Sorting
-        if ($request->has('sort')) {
-            if ($request->sort === 'price_asc') {
-                $query->orderBy('price_per_unit', 'asc');
-            } elseif ($request->sort === 'price_desc') {
-                $query->orderBy('price_per_unit', 'desc');
-            } else {
-                $query->latest();
+        if ($request->has('sort_by')) {
+            switch ($request->sort_by) {
+                case 'price_asc':
+                    $query->orderBy('price_per_unit', 'asc');
+                    break;
+                case 'price_desc':
+                    $query->orderBy('price_per_unit', 'desc');
+                    break;
+                case 'newest':
+                    $query->orderBy('harvest_date', 'desc'); // Freshest first
+                    break;
+                default:
+                    $query->latest();
             }
         } else {
             $query->latest();
         }
 
-        $listings = $query->paginate(10);
-
-        return response()->json($listings);
+        return response()->json([
+            'status' => 'success',
+            'data' => $query->get()
+        ]);
     }
 
     /**

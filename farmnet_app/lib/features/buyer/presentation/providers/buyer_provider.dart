@@ -5,22 +5,26 @@ import '../../data/buyer_repository.dart';
 class BuyerState {
   final bool isLoading;
   final List<dynamic> listings;
+  final List<dynamic> orders; // Added orders
   final String? error;
 
   BuyerState({
     this.isLoading = false,
     this.listings = const [],
+    this.orders = const [],
     this.error,
   });
 
   BuyerState copyWith({
     bool? isLoading,
     List<dynamic>? listings,
+    List<dynamic>? orders,
     String? error,
   }) {
     return BuyerState(
       isLoading: isLoading ?? this.isLoading,
       listings: listings ?? this.listings,
+      orders: orders ?? this.orders,
       error: error ?? this.error,
     );
   }
@@ -32,15 +36,40 @@ class BuyerNotifier extends StateNotifier<BuyerState> {
 
   BuyerNotifier(this._repository) : super(BuyerState());
 
-  Future<void> loadMarketplaceListings() async {
+  Future<void> loadMarketplaceListings({
+    String? searchQuery,
+    String? district,
+    double? minPrice,
+    double? maxPrice,
+    double? minQty,
+    String? sortBy,
+  }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
-      final listings = await _repository.getMarketplaceListings();
+      final listings = await _repository.getMarketplaceListings(
+        searchQuery: searchQuery,
+        district: district,
+        minPrice: minPrice,
+        maxPrice: maxPrice,
+        minQty: minQty,
+        sortBy: sortBy,
+      );
       state = state.copyWith(isLoading: false, listings: listings);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
+
+  Future<void> loadMyOrders() async {
+    state = state.copyWith(isLoading: true, error: null);
+    try {
+      final orders = await _repository.getMyOrders();
+      state = state.copyWith(isLoading: false, orders: orders);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
   Future<bool> placeOrder({
     required int listingId,
     required double quantity,
@@ -57,8 +86,9 @@ class BuyerNotifier extends StateNotifier<BuyerState> {
         deliveryAddress: deliveryAddress,
         deliveryDistrict: deliveryDistrict,
       );
-      // Optionally refresh listings if needed
+      // Refresh listings and orders
       await loadMarketplaceListings(); 
+      await loadMyOrders();
       state = state.copyWith(isLoading: false);
       return true;
     } catch (e) {

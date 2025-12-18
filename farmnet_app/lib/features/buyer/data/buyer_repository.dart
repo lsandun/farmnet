@@ -10,10 +10,28 @@ class BuyerRepository {
   final DioClient _dioClient = DioClient();
 
   // Get All Marketplace Listings
-  // Assuming /listings returns all listings if no filter is applied
-  Future<List<dynamic>> getMarketplaceListings() async {
+  Future<List<dynamic>> getMarketplaceListings({
+    String? searchQuery,
+    String? district,
+    double? minPrice,
+    double? maxPrice,
+    double? minQty,
+    String? sortBy,
+  }) async {
     try {
-      final response = await _dioClient.get('/listings');
+      final Map<String, dynamic> queryParams = {};
+      if (searchQuery != null && searchQuery.isNotEmpty) queryParams['search'] = searchQuery;
+      if (district != null && district.isNotEmpty) queryParams['district'] = district;
+      if (minPrice != null) queryParams['min_price'] = minPrice;
+      if (maxPrice != null) queryParams['max_price'] = maxPrice;
+      if (minQty != null) queryParams['min_qty'] = minQty;
+      if (sortBy != null && sortBy.isNotEmpty) queryParams['sort_by'] = sortBy;
+
+      final response = await _dioClient.get(
+        '/listings',
+        queryParameters: queryParams,
+      );
+      
       // Similar parsing logic as Farmer
       if (response.data is Map && response.data.containsKey('data')) {
         return response.data['data'];
@@ -44,6 +62,18 @@ class BuyerRepository {
           'delivery_district': deliveryDistrict,
         },
       );
+    } catch (e) {
+      rethrow;
+    }
+  }
+  // Get My Orders
+  Future<List<dynamic>> getMyOrders() async {
+    try {
+      final response = await _dioClient.get('/buyer/orders');
+      if (response.data is List) {
+        return response.data;
+      }
+      return [];
     } catch (e) {
       rethrow;
     }

@@ -3,110 +3,112 @@ import 'package:dio/dio.dart';
 import '../../../../core/storage/storage_service.dart';
 import '../../data/auth_repository.dart';
 
+// Simple User Model
+class User {
+  final String id;
+  final String name;
+  final String email;
+  final String role;
+
+  User({required this.id, required this.name, required this.email, required this.role});
+
+  factory User.fromJson(Map<String, dynamic> json) {
+    return User(
+      id: json['id'].toString(),
+      name: json['name'],
+      email: json['email'],
+      role: json['role'],
+    );
+  }
+}
+
 // State class for Auth
 class AuthState {
   final bool isLoading;
   final bool isAuthenticated;
   final String? errorMessage;
-  final String? userRole;
-  final String? userId;
+  final User? user; // Added User object
+
+  // Helper getters for compatibility
+  String? get userRole => user?.role;
+  String? get userId => user?.id;
 
   AuthState({
     this.isLoading = false,
     this.isAuthenticated = false,
     this.errorMessage,
-    this.userRole,
-    this.userId,
+    this.user,
   });
 
   AuthState copyWith({
     bool? isLoading,
     bool? isAuthenticated,
     String? errorMessage,
-    String? userRole,
-    String? userId,
+    User? user,
   }) {
     return AuthState(
       isLoading: isLoading ?? this.isLoading,
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
       errorMessage: errorMessage,
-      userRole: userRole ?? this.userRole,
-      userId: userId ?? this.userId,
+      user: user ?? this.user,
     );
   }
 }
 
 // AuthNotifier Provider
 final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
-  final authRepository = ref.watch(authRepositoryProvider);
-  return AuthNotifier(authRepository);
+  final repository = ref.watch(authRepositoryProvider);
+  final storage = StorageService();
+  return AuthNotifier(repository, storage);
 });
 
 class AuthNotifier extends StateNotifier<AuthState> {
-  final AuthRepository _authRepository;
-  final StorageService _storageService = StorageService();
+  final AuthRepository _repository;
+  final StorageService _storage;
 
-  AuthNotifier(this._authRepository) : super(AuthState());
+  AuthNotifier(this._repository, this._storage) : super(AuthState());
 
-  // Check initial auth state
+  // Check Auth Status (On App Start)
   Future<void> checkAuthStatus() async {
-    final token = await _storageService.getToken();
-    final role = await _storageService.getUserRole();
-    final userId = await _storageService.getUserId();
-
+    final token = await _storage.getToken();
     if (token != null) {
-      // Optimistically set state to authenticated while verifying
-      state = state.copyWith(isAuthenticated: true, userRole: role, userId: userId);
-
+      // Token exists, verify it
       try {
-        // Verify Token with Backend
-        await _authRepository.getUser();
-        // If successful, token is valid. No further action needed.
+        final userData = await _repository.getUser(); // API call to /user
+        final user = User.fromJson(userData);
+        state = AuthState(isAuthenticated: true, user: user);
       } catch (e) {
-        // If verification fails (especially 401), logout
-        if (e.toString().contains('Unauthorized') || e.toString().contains('401')) {
-          print('Token validation failed: $e. Logging out...');
-          await logout();
-        } else {
-          // Allow offline access or temporary errors, but log it
-          print('Token verification warning: $e');
-        }
+        // If 401, token is invalid
+        await logout();
       }
+    } else {
+      state = AuthState(isAuthenticated: false);
     }
   }
 
   // Login
   Future<void> login(String email, String password) async {
     state = state.copyWith(isLoading: true, errorMessage: null);
-
     try {
-      final data = await _authRepository.login(email, password);
+      final response = await _repository.login(email, password);
       
-      // Safety Check
-      if (data['access_token'] == null) {
-        throw Exception('Token not found in response');
+      // Save Token
+      final token = response['access_token']; // Changed key
+      if (token == null) {
+          throw Exception('Token not found in response');
       }
-      if (data['user'] == null) {
-        throw Exception('User data not found in response');
+      await _storage.saveToken(token);
+      
+      // Get User Details
+      User? user;
+      if (response['user'] != null) {
+        user = User.fromJson(response['user']);
+      } else {
+         final userData = await _repository.getUser();
+         user = User.fromJson(userData);
       }
-
-      final token = data['access_token'];
-      final user = data['user'];
-      final role = user['role'];
-      final userId = user['id'].toString();
-
-      await _storageService.saveToken(token);
-      await _storageService.saveUserRole(role);
-      await _storageService.saveUserId(userId);
-
-      print('Login Success: Role=$role');
-
-      state = state.copyWith(
-        isLoading: false,
-        isAuthenticated: true,
-        userRole: role,
-        userId: userId,
-      );
+      
+      state = AuthState(isAuthenticated: true, user: user);
     } on DioException catch (e) {
       String message = 'Login failed';
       if (e.response != null && e.response!.data != null) {
@@ -116,7 +118,6 @@ class AuthNotifier extends StateNotifier<AuthState> {
       state = state.copyWith(isLoading: false, errorMessage: message);
     } catch (e) {
       print('AuthProvider Error: $e');
-      // Clean up exception message for UI
       final msg = e.toString().replaceAll('Exception: ', '');
       state = state.copyWith(isLoading: false, errorMessage: msg);
     }
@@ -127,35 +128,26 @@ class AuthNotifier extends StateNotifier<AuthState> {
     state = state.copyWith(isLoading: true, errorMessage: null);
 
     try {
-      final data = await _authRepository.register(name, email, password, role);
+      final response = await _repository.register(name, email, password, role);
       
-      // Assuming Register also logs in and returns token
-      // Check for access_token here as well
-      final token = data['access_token']; 
-      final user = data['user'];
+      // Auto login or ask to login
+      final token = response['access_token']; // Changed key
+      if (token != null) {
+          await _storage.saveToken(token);
+      }
       
-      if (token != null && user != null) {
-         final userRole = user['role'];
-         final userId = user['id'].toString();
-
-         await _storageService.saveToken(token);
-         await _storageService.saveUserRole(userRole);
-         await _storageService.saveUserId(userId);
-
-         state = state.copyWith(
-           isLoading: false,
-           isAuthenticated: true,
-           userRole: userRole,
-           userId: userId,
-         );
+       User? user;
+      if (response['user'] != null) {
+        user = User.fromJson(response['user']);
       } else {
-        // If register API doesn't return token, maybe require login
-        // But for this flow, let's assume it should return it or just stop loading
-        state = state.copyWith(isLoading: false); 
-        // Note: The UI usually navigates on success or shows a message.
-        // If we want auto-login, we need the token.
+         // If partial response, try fetch
+         try {
+            final userData = await _repository.getUser();
+            user = User.fromJson(userData);
+         } catch(e) { /* ignore if token invalid */ }
       }
 
+      state = AuthState(isAuthenticated: token != null, user: user);
     } on DioException catch (e) {
       String message = 'Registration failed';
       if (e.response != null && e.response!.data != null) {
@@ -169,7 +161,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
 
   // Logout
   Future<void> logout() async {
-    await _storageService.clearSession();
+    await _storage.clearSession();
     state = AuthState(isAuthenticated: false);
   }
 }
