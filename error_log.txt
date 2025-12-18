@@ -1,0 +1,1 @@
+SQLSTATE[HY000]: General error: 1 table transport_routes has no column named start_location (Connection: sqlite, SQL: insert into "transport_routes" ("transporter_id", "start_location", "end_location", "price_per_km", "updated_at", "created_at") values (6, Medhurstside, Guadalupeville, 100, 2025-12-01 08:42:41, 2025-12-01 08:42:41))
