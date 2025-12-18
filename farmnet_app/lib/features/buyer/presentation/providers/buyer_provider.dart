@@ -45,6 +45,8 @@ class BuyerNotifier extends StateNotifier<BuyerState> {
     required int listingId,
     required double quantity,
     required double price,
+    required String deliveryAddress,
+    required String deliveryDistrict,
   }) async {
     state = state.copyWith(isLoading: true, error: null);
     try {
@@ -52,6 +54,8 @@ class BuyerNotifier extends StateNotifier<BuyerState> {
         listingId: listingId,
         quantity: quantity,
         price: price,
+        deliveryAddress: deliveryAddress,
+        deliveryDistrict: deliveryDistrict,
       );
       // Optionally refresh listings if needed
       await loadMarketplaceListings(); 

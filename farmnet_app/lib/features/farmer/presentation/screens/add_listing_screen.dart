@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../providers/listing_provider.dart';
+import '../../../../core/constants/districts.dart'; // Import Districts
 
 class AddListingScreen extends ConsumerStatefulWidget {
   const AddListingScreen({super.key});
@@ -29,6 +30,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
 
   File? _selectedImage;
   String _selectedCategory = '1'; 
+  String? _selectedDistrict; // District Selection
   
   final List<Map<String, String>> _categories = [
     {'id': '1', 'name': 'Vegetables'},
@@ -91,6 +93,12 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
         );
         return;
       }
+      if (_selectedDistrict == null) {
+         ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please select a district'), backgroundColor: Colors.red),
+        );
+        return;
+      }
 
       final success = await ref.read(listingProvider.notifier).addListing(
         title: _titleController.text.trim(),
@@ -101,6 +109,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
         unit: _unitController.text.trim(),
         currency: _currencyController.text.trim(),
         pickupLocation: _addressController.text.trim(),
+        pickupDistrict: _selectedDistrict!, // Pass District
         harvestDate: _harvestDate!.toIso8601String().split('T')[0], // Sending YYYY-MM-DD
         expiryDate: _expiryDate!.toIso8601String().split('T')[0],
         image: _selectedImage,
@@ -230,6 +239,23 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                     decoration: const InputDecoration(labelText: 'Pickup Address', border: OutlineInputBorder()),
                     maxLines: 2,
                     validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                  ),
+                  const SizedBox(height: 16),
+
+                  // District Dropdown
+                  DropdownButtonFormField<String>(
+                    value: _selectedDistrict,
+                    decoration: const InputDecoration(labelText: 'Pickup District', border: OutlineInputBorder()),
+                    items: sriLankaDistricts.map((d) {
+                      return DropdownMenuItem(
+                        value: d,
+                        child: Text(d),
+                      );
+                    }).toList(),
+                    onChanged: (v) {
+                      if (v != null) setState(() => _selectedDistrict = v);
+                    },
+                    validator: (v) => v == null ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
 

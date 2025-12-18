@@ -23,6 +23,8 @@ class Order extends Model
         'payment_status',
         'escrow_transaction_id',
         'qr_code_hash',
+        'delivery_address',
+        'delivery_district',
     ];
 
     protected $casts = [

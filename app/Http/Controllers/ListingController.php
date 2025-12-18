@@ -70,6 +70,7 @@ class ListingController extends Controller
             'price_per_unit' => 'required|numeric|min:0',
             'currency' => 'required|string|size:3', // LKR
             'pickup_location_address' => 'required|string',
+            'pickup_district' => 'required|string',
             'pickup_latitude' => 'nullable|numeric',
             'pickup_longitude' => 'nullable|numeric',
             'harvest_date' => 'required|date',
@@ -99,6 +100,7 @@ class ListingController extends Controller
             'price_per_unit' => $request->price_per_unit,
             'currency' => $request->currency,
             'pickup_location_address' => $request->pickup_location_address,
+            'pickup_district' => $request->pickup_district,
             'pickup_latitude' => $request->pickup_latitude,
             'pickup_longitude' => $request->pickup_longitude,
             'harvest_date' => $request->harvest_date,

@@ -20,6 +20,7 @@ class FarmerRepository {
     required String unit,
     required String currency,
     required String pickupLocation,
+    required String pickupDistrict,
     required String harvestDate,
     required String expiryDate,
     File? image, // Optional image
@@ -34,6 +35,7 @@ class FarmerRepository {
         'unit': unit,
         'currency': currency,
         'pickup_location_address': pickupLocation,
+        'pickup_district': pickupDistrict,
         'harvest_date': harvestDate,
         'expiry_date': expiryDate,
       });
@@ -94,6 +96,18 @@ class FarmerRepository {
         return response.data;
       }
       return [];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Update Order Status
+  Future<void> updateOrderStatus(int orderId, String status) async {
+    try {
+      await _dioClient.put(
+        '/orders/$orderId/status',
+        data: {'status': status},
+      );
     } catch (e) {
       rethrow;
     }

@@ -5,6 +5,7 @@ import '../../../../core/constants/app_urls.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../../buyer/presentation/providers/buyer_provider.dart';
 import '../providers/listing_provider.dart';
+import '../../../../core/constants/districts.dart';
 
 class ListingDetailScreen extends ConsumerWidget {
   final Map<String, dynamic> listing;
@@ -253,8 +254,12 @@ class ListingDetailScreen extends ConsumerWidget {
                           final double availableQty =
                               double.tryParse(listing['quantity']?.toString() ?? '0') ?? 0.0;
                           
+
+
                           // Convert Strings to nums for calculation
                           final TextEditingController qtyController = TextEditingController();
+                          final TextEditingController addressController = TextEditingController(); 
+                          String? selectedDistrict; // District Selection
                           String? errorText;
                           double total = 0.0;
 
@@ -265,46 +270,77 @@ class ListingDetailScreen extends ConsumerWidget {
                                 builder: (context, setState) {
                                   return AlertDialog(
                                     title: const Text('Confirm Order'),
-                                    content: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text('Enter quantity to buy (Max: $availableQty $unit):'),
-                                        const SizedBox(height: 10),
-                                        TextField(
-                                          controller: qtyController,
-                                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                          decoration: InputDecoration(
-                                            labelText: 'Quantity ($unit)',
-                                            errorText: errorText,
-                                            border: const OutlineInputBorder(),
+                                    content: SingleChildScrollView( 
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text('Enter available quantity (Max: $availableQty $unit):'),
+                                          const SizedBox(height: 10),
+                                          TextField(
+                                            controller: qtyController,
+                                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                            decoration: InputDecoration(
+                                              labelText: 'Quantity ($unit)',
+                                              errorText: errorText,
+                                              border: const OutlineInputBorder(),
+                                            ),
+                                            onChanged: (value) {
+                                              setState(() {
+                                                final input = double.tryParse(value);
+                                                if (input == null) {
+                                                  errorText = 'Invalid number';
+                                                  total = 0.0;
+                                                } else if (input <= 0) {
+                                                  errorText = 'Quantity must be > 0';
+                                                  total = 0.0;
+                                                } else if (input > availableQty) {
+                                                  errorText = 'Exceeds available quantity';
+                                                  total = 0.0;
+                                                } else {
+                                                  errorText = null;
+                                                  total = input * pricePerUnit;
+                                                }
+                                              });
+                                            },
                                           ),
-                                          onChanged: (value) {
-                                            setState(() {
-                                              final input = double.tryParse(value);
-                                              if (input == null) {
-                                                errorText = 'Invalid number';
-                                                total = 0.0;
-                                              } else if (input <= 0) {
-                                                errorText = 'Quantity must be > 0';
-                                                total = 0.0;
-                                              } else if (input > availableQty) {
-                                                errorText = 'Exceeds available quantity';
-                                                total = 0.0;
-                                              } else {
-                                                errorText = null;
-                                                total = input * pricePerUnit;
-                                              }
-                                            });
-                                          },
-                                        ),
-                                        const SizedBox(height: 10),
-                                        Text(
-                                          'Total: $currency ${total.toStringAsFixed(2)}',
-                                          style: const TextStyle(
-                                              fontWeight: FontWeight.bold, fontSize: 18),
-                                        ),
-                                      ],
+                                          const SizedBox(height: 16),
+                                          // Address Input
+                                          const Text('Delivery Address:'),
+                                          const SizedBox(height: 8),
+                                          TextField(
+                                            controller: addressController,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Full Address',
+                                              hintText: 'e.g. 123 Farm Road, City',
+                                              border: OutlineInputBorder(),
+                                            ),
+                                            maxLines: 2,
+                                            onChanged: (val) => setState(() {}), 
+                                          ),
+                                          const SizedBox(height: 10),
+                                          // District Dropdown
+                                          DropdownButtonFormField<String>(
+                                            value: selectedDistrict,
+                                            decoration: const InputDecoration(labelText: 'Delivery District', border: OutlineInputBorder()),
+                                            items: sriLankaDistricts.map((d) {
+                                              return DropdownMenuItem(
+                                                value: d,
+                                                child: Text(d),
+                                              );
+                                            }).toList(),
+                                            onChanged: (v) {
+                                              if (v != null) setState(() => selectedDistrict = v);
+                                            },
+                                          ),
+                                          const SizedBox(height: 16),
+                                          Text(
+                                            'Total: $currency ${total.toStringAsFixed(2)}',
+                                            style: const TextStyle(
+                                                fontWeight: FontWeight.bold, fontSize: 18),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                     actions: [
                                       TextButton(
@@ -312,7 +348,7 @@ class ListingDetailScreen extends ConsumerWidget {
                                         child: const Text('Cancel'),
                                       ),
                                       ElevatedButton(
-                                        onPressed: errorText == null && total > 0 
+                                        onPressed: errorText == null && total > 0 && addressController.text.isNotEmpty && selectedDistrict != null
                                           ? () async {
                                             if (id == null) return;
                                             final double qty = double.parse(qtyController.text);
@@ -320,7 +356,9 @@ class ListingDetailScreen extends ConsumerWidget {
                                             final success = await ref.read(buyerProvider.notifier).placeOrder(
                                               listingId: id,
                                               quantity: qty,
-                                              price: pricePerUnit, // Sending UNIT PRICE (backend calculates total)
+                                              price: pricePerUnit, 
+                                              deliveryAddress: addressController.text,
+                                              deliveryDistrict: selectedDistrict!, // Pass District
                                             );
 
                                             if (context.mounted) {
@@ -337,7 +375,7 @@ class ListingDetailScreen extends ConsumerWidget {
                                               }
                                             }
                                           } 
-                                          : null, // Disable if invalid
+                                          : null, 
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.green,
                                           foregroundColor: Colors.white,

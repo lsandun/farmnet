@@ -68,4 +68,16 @@ class AuthRepository {
       throw Exception('Connection Error');
     }
   }
+  // Get User (Verify Token)
+  Future<Map<String, dynamic>> getUser() async {
+    try {
+      final response = await _dioClient.get('/user');
+      return response.data; // Should return user object
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401) {
+        throw Exception('Unauthorized');
+      }
+      rethrow;
+    }
+  }
 }

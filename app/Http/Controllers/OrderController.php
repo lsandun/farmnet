@@ -48,6 +48,44 @@ class OrderController extends Controller
     }
 
     /**
+     * Update the order status.
+     */
+    public function updateStatus(Request $request, $id)
+    {
+        $request->validate([
+            'status' => 'required|string',
+        ]);
+
+        $order = Order::findOrFail($id);
+
+        // Optional: Add logic to ensure only authorized users can change specific statuses
+        // For now, we trust the role-based routes/middleware
+
+        $order->update(['status' => $request->status]);
+
+        return response()->json(['message' => 'Order status updated successfully', 'order' => $order]);
+    }
+
+    /**
+     * Get available jobs for transporters (Ready for Pickup).
+     */
+    public function getAvailableJobs()
+    {
+        // Fetch orders where status is 'ready_for_pickup'
+        // Also load listing and buyer details so the transporter knows where to go
+        // Eager load: listing (for Pickup Address), buyer (for Delivery Address/Contact)
+        // Note: Listing has 'pickup_location_address'. Buyer profile has address.
+        // We need to ensure we can access these addresses.
+
+        $orders = Order::where('status', 'ready_for_pickup')
+            ->with(['listing', 'buyer', 'buyer.buyerProfile', 'farmer.farmerProfile'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        return response()->json($orders);
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
@@ -56,6 +94,8 @@ class OrderController extends Controller
             'listing_id' => 'required|exists:listings,id',
             'quantity' => 'required|numeric|min:0.01',
             'offered_price' => 'required|numeric|min:0.01',
+            'delivery_address' => 'required|string|max:500',
+            'delivery_district' => 'required|string',
         ]);
 
         $user = Auth::user();
@@ -77,14 +117,7 @@ class OrderController extends Controller
         }
 
         // Calculate Total Amount
-        $total_amount = $request->quantity * $request->offered_price; // Note: Frontend sends unit_price as offered_price essentially, or we should strictly use listing price? 
-        // User prompt says: "Calculate Total Price dynamically based on input (price * input_qty)" on frontend.
-        // Backend store method uses $request->offered_price. 
-        // Let's stick to the current logic but ensure we handle the inventory.
-
-        // Actually, for consistency, let's recalculate total based on listing unit price if we want to be strict, 
-        // but the prompt implies the frontend sends the price. 
-        // Let's keep existing logic for total amount but add the decrement.
+        $total_amount = $request->quantity * $request->offered_price;
 
         $order = Order::create([
             'order_number' => 'ORD-' . strtoupper(uniqid()),
@@ -93,20 +126,13 @@ class OrderController extends Controller
             'listing_id' => $listing->id,
             'quantity' => $request->quantity,
             'unit_price' => $listing->price_per_unit,
-            'offered_price' => $request->offered_price, // This acts as the total offered for this specific quantity usually? 
-            // Wait, previous code was: invalid logic? 
-            // The previous code had: 'offered_price' => $request->offered_price,
-            // And 'total_amount' => $request->quantity * $request->offered_price
-            // If the user inputs "Quantity: 10" and "Price: 100" (per unit), total is 1000.
-            // If the frontend sends the UNIT price as 'offered_price', then total calculation is correct.
-            // If frontend sends TOTAL price, then calculation is double. 
-            // Prompt says: "Calculate Total Price dynamically... (price * input_qty)". 
-            // I will assume $request->offered_price IS the unit price the buyer is offering (usually match listing price).
-
+            'offered_price' => $request->offered_price,
             'total_amount' => $total_amount,
             'payable_amount' => $total_amount,
             'status' => 'pending',
             'payment_status' => 'pending',
+            'delivery_address' => $request->delivery_address,
+            'delivery_district' => $request->delivery_district,
         ]);
 
         // Decrement Quantity

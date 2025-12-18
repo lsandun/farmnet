@@ -299,15 +299,40 @@ class _FarmerDashboardState extends ConsumerState<FarmerDashboard> {
                                 SizedBox(
                                   width: double.infinity,
                                   child: ElevatedButton(
-                                    onPressed: () {
-                                      // TODO: Implement Status Update (e.g., Ready for Pickup)
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Status update coming soon!')));
-                                    },
+                                    onPressed: status == 'pending' 
+                                      ? () async {
+                                          try {
+                                            final orderId = order['id']; // Ensure ID is available
+                                            await ref.read(farmerRepositoryProvider).updateOrderStatus(orderId, 'ready_for_pickup');
+                                            
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(content: Text('Marked as Ready for Transport!'), backgroundColor: Colors.green),
+                                              );
+                                              ref.invalidate(farmerOrdersProvider); // Refresh list
+                                            }
+                                          } catch (e) {
+                                            if (context.mounted) {
+                                              ScaffoldMessenger.of(context).showSnackBar(
+                                                const SnackBar(content: Text('Failed to update status'), backgroundColor: Colors.red),
+                                              );
+                                            }
+                                          }
+                                        }
+                                      : null, // Disable if not pending
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.blue[700],
                                       foregroundColor: Colors.white,
+                                      disabledBackgroundColor: Colors.grey[300],
+                                      disabledForegroundColor: Colors.grey[600],
                                     ),
-                                    child: const Text('Mark as Ready'),
+                                    child: Text(
+                                      status == 'ready_for_pickup' 
+                                          ? 'Waiting for Transporter' 
+                                          : status == 'driver_assigned'
+                                              ? 'Driver Assigned'
+                                              : 'Mark as Ready for Pickup'
+                                    ),
                                   ),
                                 ),
                               ],

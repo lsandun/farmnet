@@ -30,6 +30,8 @@ class BuyerRepository {
     required int listingId,
     required double quantity,
     required double price,
+    required String deliveryAddress,
+    required String deliveryDistrict,
   }) async {
     try {
       await _dioClient.post(
@@ -38,6 +40,8 @@ class BuyerRepository {
           'listing_id': listingId,
           'quantity': quantity,
           'offered_price': price,
+          'delivery_address': deliveryAddress,
+          'delivery_district': deliveryDistrict,
         },
       );
     } catch (e) {

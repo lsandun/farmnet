@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->decimal('total_amount', 12, 2);
             $table->decimal('commission_amount', 12, 2)->default(0);
             $table->decimal('payable_amount', 12, 2);
-            $table->enum('status', ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled', 'disputed'])->default('pending');
+            $table->enum('status', ['pending', 'confirmed', 'ready_for_pickup', 'driver_assigned', 'shipped', 'delivered', 'cancelled', 'disputed'])->default('pending');
             $table->enum('payment_status', ['pending', 'paid', 'failed', 'refunded'])->default('pending');
             $table->string('escrow_transaction_id')->nullable();
             $table->string('qr_code_hash')->nullable();

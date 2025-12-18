@@ -53,8 +53,25 @@ class AuthNotifier extends StateNotifier<AuthState> {
     final token = await _storageService.getToken();
     final role = await _storageService.getUserRole();
     final userId = await _storageService.getUserId();
+
     if (token != null) {
+      // Optimistically set state to authenticated while verifying
       state = state.copyWith(isAuthenticated: true, userRole: role, userId: userId);
+
+      try {
+        // Verify Token with Backend
+        await _authRepository.getUser();
+        // If successful, token is valid. No further action needed.
+      } catch (e) {
+        // If verification fails (especially 401), logout
+        if (e.toString().contains('Unauthorized') || e.toString().contains('401')) {
+          print('Token validation failed: $e. Logging out...');
+          await logout();
+        } else {
+          // Allow offline access or temporary errors, but log it
+          print('Token verification warning: $e');
+        }
+      }
     }
   }
 

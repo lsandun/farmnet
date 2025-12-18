@@ -26,6 +26,7 @@ class Listing extends Model
         'expiry_date',
         'images',
         'status',
+        'pickup_district',
     ];
 
     protected $casts = [
