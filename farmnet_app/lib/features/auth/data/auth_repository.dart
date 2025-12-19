@@ -80,4 +80,16 @@ class AuthRepository {
       rethrow;
     }
   }
+  // Update Profile
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
+    try {
+      final response = await _dioClient.put(
+        '/profile',
+        data: data,
+      );
+      return response.data;
+    } on DioException catch (e) {
+      throw Exception('Update profile failed: ${e.message}');
+    }
+  }
 }

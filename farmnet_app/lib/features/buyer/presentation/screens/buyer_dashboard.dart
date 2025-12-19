@@ -543,15 +543,55 @@ class _ProfileTab extends ConsumerWidget {
                 child: Icon(Icons.person, size: 60, color: Colors.white),
               ),
               const SizedBox(height: 24),
-              Text(user?.name ?? "Buyer", style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(user?.name ?? "Buyer", style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  IconButton(
+                    icon: const Icon(Icons.edit, color: Colors.blue),
+                    onPressed: () => context.push('/edit-profile'),
+                    tooltip: 'Edit Profile',
+                  ),
+                ],
+              ),
               const SizedBox(height: 8),
-              Text(user?.email ?? "", style: const TextStyle(fontSize: 16, color: Colors.grey)),
+              if (user?.phone != null)
+                Text(user!.phone!, style: const TextStyle(fontSize: 16, color: Colors.grey)),
+              const SizedBox(height: 8),
+              if (user?.buyerDetails?['location_address'] != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Text(
+                    user!.buyerDetails!['location_address'], 
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               const SizedBox(height: 16),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: Colors.blue[50], borderRadius: BorderRadius.circular(20)),
                 child: Text('Role: ${user?.role?.toUpperCase() ?? "BUYER"}', style: TextStyle(color: Colors.blue[800], fontWeight: FontWeight.bold)),
               ),
+              const SizedBox(height: 40),
+              
+              // Menu Options
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: const Text('Edit Profile'),
+                subtitle: const Text('Update name, phone, address'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => context.push('/edit-profile'),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.settings_outlined),
+                title: const Text('Settings'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () {}, // Future implementation
+              ),
+              const Divider(),
+              
               const Spacer(),
               SizedBox(
                 width: double.infinity,

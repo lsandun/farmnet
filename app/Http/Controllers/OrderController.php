@@ -83,6 +83,28 @@ class OrderController extends Controller
     }
 
     /**
+     * Get transporter statistics (Earnings & Job Count).
+     */
+    public function getTransporterStats(Request $request)
+    {
+        $user = Auth::user();
+
+        // Count jobs that are 'delivered' or 'completed'
+        $completedCount = Order::where('transporter_id', $user->id)
+            ->whereIn('status', ['delivered', 'completed'])
+            ->count();
+
+        // MVP: Assume fixed earnings of 1500 LKR per delivery
+        // In a real app, this would come from a 'delivery_fee' column
+        $earnings = $completedCount * 1500;
+
+        return response()->json([
+            'completed_jobs' => $completedCount,
+            'total_earnings' => $earnings
+        ]);
+    }
+
+    /**
      * Update the order status.
      */
     public function updateStatus(Request $request, $id)

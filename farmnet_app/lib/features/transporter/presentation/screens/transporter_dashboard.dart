@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/transporter_provider.dart';
 import '../../../../core/constants/districts.dart';
@@ -202,13 +203,37 @@ class _MyDeliveriesTabState extends ConsumerState<_MyDeliveriesTab> {
 }
 
 // TAB 3: PROFILE
-class _ProfileTab extends ConsumerWidget {
+class _ProfileTab extends ConsumerStatefulWidget {
   const _ProfileTab();
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_ProfileTab> createState() => _ProfileTabState();
+}
+
+class _ProfileTabState extends ConsumerState<_ProfileTab> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(transporterProvider.notifier).loadStats());
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final user = ref.watch(authProvider).user;
+    final transporterState = ref.watch(transporterProvider);
     
+    final vehicleType = user?.transporterDetails?['vehicle_type'] ?? 'Vehicle Not Set';
+    final vehicleNumber = user?.transporterDetails?['vehicle_number'] ?? 'Number Not Set';
+    
+    // Handle boolean or 1/0 from backend
+    bool isAvailable = false;
+    if (user?.transporterDetails?['is_available'] != null) {
+      final val = user?.transporterDetails?['is_available'];
+      if (val is bool) isAvailable = val;
+      else if (val is int) isAvailable = val == 1;
+      else if (val is String) isAvailable = val == '1' || val == 'true';
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Transporter Profile')),
       body: SingleChildScrollView(
@@ -224,9 +249,9 @@ class _ProfileTab extends ConsumerWidget {
             Text(user?.name ?? 'Transporter', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.star, color: Colors.amber, size: 20),
-                Text(' 4.8 Rating', style: TextStyle(fontSize: 16, color: Colors.grey)),
+              children: [
+                 const Icon(Icons.star, color: Colors.amber, size: 20),
+                 Text(' ${transporterState.completedJobs} Jobs Completed', style: const TextStyle(fontSize: 16, color: Colors.grey)),
               ],
             ),
             const SizedBox(height: 32),
@@ -234,9 +259,17 @@ class _ProfileTab extends ConsumerWidget {
             // Availability Switch
             SwitchListTile(
               title: const Text('Available for Hire'),
-              value: true, 
-              onChanged: (val) {}, // Placeholder
-              secondary: const Icon(Icons.power_settings_new),
+              value: isAvailable, 
+              onChanged: (val) async {
+                  try {
+                    await ref.read(authProvider.notifier).updateProfile({'is_available': val});
+                  } catch(e) {
+                     if(context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Failed to update: $e')));
+                     }
+                  }
+              }, 
+              secondary: Icon(Icons.power_settings_new, color: isAvailable ? Colors.green : Colors.grey),
             ),
             const Divider(),
 
@@ -244,7 +277,24 @@ class _ProfileTab extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.directions_car),
               title: const Text('Vehicle Details'),
-              subtitle: const Text('Toyota HiAce - WP CAB-1234'),
+              subtitle: Text('$vehicleType - ${vehicleNumber.toUpperCase()}'),
+            ),
+            const Divider(),
+
+            // Contact Info (Phone)
+            ListTile(
+              leading: const Icon(Icons.phone),
+              title: const Text('Contact Number'),
+              subtitle: Text(user?.phone ?? 'Not Set'),
+            ),
+            const Divider(),
+
+            // Base Location
+            ListTile(
+              leading: const Icon(Icons.location_on),
+              title: const Text('Base Location'),
+              // Display location in Uppercase as requested
+              subtitle: Text((user?.transporterDetails?['location_address'] ?? 'Not Set').toString().toUpperCase()),
             ),
             const Divider(),
 
@@ -254,11 +304,26 @@ class _ProfileTab extends ConsumerWidget {
               child: ListTile(
                 leading: const Icon(Icons.attach_money, color: Colors.green),
                 title: const Text('Total Earnings'),
-                trailing: const Text('LKR 12,500.00', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green)),
+                trailing: Text(
+                  'LKR ${transporterState.totalEarnings.toStringAsFixed(2)}',
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green),
+                ),
               ),
             ),
             const SizedBox(height: 40),
 
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => context.push('/edit-profile'),
+                icon: const Icon(Icons.edit),
+                label: const Text('Edit Profile'),
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
               child: ElevatedButton.icon(
@@ -315,13 +380,22 @@ class _JobCard extends ConsumerWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                Expanded(
+                  child: Text(
+                    title, 
+                    style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 if (isMyDelivery)
-                  Chip(
-                    label: Text(status.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10)),
-                    backgroundColor: _getStatusColor(status),
-                    padding: EdgeInsets.zero,
-                    labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8.0),
+                    child: Chip(
+                      label: Text(status.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10)),
+                      backgroundColor: _getStatusColor(status),
+                      padding: EdgeInsets.zero,
+                      labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                    ),
                   ),
               ],
             ),

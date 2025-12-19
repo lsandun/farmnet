@@ -11,6 +11,7 @@ import '../../features/farmer/presentation/screens/listing_detail_screen.dart'; 
 import '../../features/buyer/presentation/screens/buyer_dashboard.dart';
 import '../../features/transporter/presentation/screens/transporter_dashboard.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
+import '../../features/auth/presentation/screens/edit_profile_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -78,6 +79,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/transporter-home',
         builder: (context, state) => const TransporterDashboard(),
+      ),
+      GoRoute(
+        path: '/edit-profile',
+        builder: (context, state) => const EditProfileScreen(),
       ),
     ],
   );

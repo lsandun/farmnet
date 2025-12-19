@@ -51,4 +51,14 @@ class TransporterRepository {
   Future<void> acceptJob(int orderId) async {
     await updateJobStatus(orderId, 'driver_assigned');
   }
+
+  // Get Transporter Stats (Earnings)
+  Future<Map<String, dynamic>> getTransporterStats() async {
+    try {
+      final response = await _dioClient.get('/transporter/stats');
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
 }

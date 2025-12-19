@@ -3,21 +3,37 @@ import 'package:dio/dio.dart';
 import '../../../../core/storage/storage_service.dart';
 import '../../data/auth_repository.dart';
 
-// Simple User Model
 class User {
   final String id;
   final String name;
   final String email;
+  final String? phone;
   final String role;
+  final Map<String, dynamic>? farmerDetails;
+  final Map<String, dynamic>? buyerDetails;
+  final Map<String, dynamic>? transporterDetails;
 
-  User({required this.id, required this.name, required this.email, required this.role});
+  User({
+    required this.id, 
+    required this.name, 
+    required this.email, 
+    this.phone,
+    required this.role,
+    this.farmerDetails,
+    this.buyerDetails,
+    this.transporterDetails,
+  });
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
       id: json['id'].toString(),
       name: json['name'],
       email: json['email'],
+      phone: json['phone'],
       role: json['role'],
+      farmerDetails: json['farmer_profile'],
+      buyerDetails: json['buyer_profile'],
+      transporterDetails: json['transporter_profile'],
     );
   }
 }
@@ -160,6 +176,23 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // Logout
+  Future<void> updateProfile(Map<String, dynamic> data) async {
+    state = state.copyWith(isLoading: true, errorMessage: null);
+    try {
+      final response = await _repository.updateProfile(data);
+      // Assuming response['user'] contains the updated user object
+      final updatedUser = User.fromJson(response['user']);
+      state = state.copyWith(
+        isLoading: false,
+        isAuthenticated: true,
+        user: updatedUser,
+      );
+    } catch (e) {
+      state = state.copyWith(isLoading: false, errorMessage: e.toString());
+      rethrow;
+    }
+  }
+
   Future<void> logout() async {
     await _storage.clearSession();
     state = AuthState(isAuthenticated: false);

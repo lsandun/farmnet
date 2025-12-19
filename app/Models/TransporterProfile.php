@@ -19,6 +19,10 @@ class TransporterProfile extends Model
         'base_latitude',
         'base_longitude',
         'is_verified_transporter',
+        'vehicle_type',
+        'vehicle_number',
+        'location_address',
+        'is_available',
     ];
 
     protected $casts = [
