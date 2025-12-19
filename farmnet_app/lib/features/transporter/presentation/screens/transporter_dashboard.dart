@@ -1,13 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
-import '../../data/transporter_repository.dart';
-import '../../../../core/constants/districts.dart'; // Import Districts
-
-final transporterJobsProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
-  final repository = ref.read(transporterRepositoryProvider);
-  return await repository.getAvailableJobs();
-});
+import '../providers/transporter_provider.dart';
+import '../../../../core/constants/districts.dart';
 
 class TransporterDashboard extends ConsumerStatefulWidget {
   const TransporterDashboard({super.key});
@@ -17,12 +12,66 @@ class TransporterDashboard extends ConsumerStatefulWidget {
 }
 
 class _TransporterDashboardState extends ConsumerState<TransporterDashboard> {
-  List<String> _selectedDistricts = []; // State for selected filters
+  int _selectedIndex = 0;
+
+  static const List<Widget> _pages = <Widget>[
+    _FindJobsTab(),
+    _MyDeliveriesTab(),
+    _ProfileTab(),
+  ];
+
+  void _onItemTapped(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: _pages[_selectedIndex],
+      bottomNavigationBar: BottomNavigationBar(
+        items: const <BottomNavigationBarItem>[
+          BottomNavigationBarItem(
+            icon: Icon(Icons.search),
+            label: 'Find Jobs',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.local_shipping),
+            label: 'My Deliveries',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
+        currentIndex: _selectedIndex,
+        selectedItemColor: Colors.blue[800],
+        onTap: _onItemTapped,
+      ),
+    );
+  }
+}
+
+// TAB 1: FIND JOBS
+class _FindJobsTab extends ConsumerStatefulWidget {
+  const _FindJobsTab();
+
+  @override
+  ConsumerState<_FindJobsTab> createState() => _FindJobsTabState();
+}
+
+class _FindJobsTabState extends ConsumerState<_FindJobsTab> {
+  List<String> _selectedDistricts = [];
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(transporterProvider.notifier).loadAvailableJobs());
+  }
 
   void _showFilterDialog() {
-    // Temporary list for the dialog state
     List<String> tempSelected = List.from(_selectedDistricts);
-
     showDialog(
       context: context,
       builder: (context) {
@@ -42,11 +91,8 @@ class _TransporterDashboardState extends ConsumerState<TransporterDashboard> {
                       value: tempSelected.contains(district),
                       onChanged: (bool? value) {
                         setState(() {
-                          if (value == true) {
-                            tempSelected.add(district);
-                          } else {
-                            tempSelected.remove(district);
-                          }
+                          if (value == true) tempSelected.add(district);
+                          else tempSelected.remove(district);
                         });
                       },
                     );
@@ -55,11 +101,7 @@ class _TransporterDashboardState extends ConsumerState<TransporterDashboard> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () {
-                    setState(() {
-                      tempSelected.clear(); // Clear all
-                    });
-                  },
+                  onPressed: () => setState(() => tempSelected.clear()),
                   child: const Text('Clear All'),
                 ),
                 TextButton(
@@ -68,10 +110,7 @@ class _TransporterDashboardState extends ConsumerState<TransporterDashboard> {
                 ),
                 ElevatedButton(
                   onPressed: () {
-                    // Update the main state
-                    this.setState(() {
-                      _selectedDistricts = List.from(tempSelected);
-                    });
+                    this.setState(() => _selectedDistricts = List.from(tempSelected));
                     Navigator.pop(context);
                   },
                   child: const Text('Apply'),
@@ -86,173 +125,303 @@ class _TransporterDashboardState extends ConsumerState<TransporterDashboard> {
 
   @override
   Widget build(BuildContext context) {
-    final jobsAsync = ref.watch(transporterJobsProvider);
+    final transporterState = ref.watch(transporterProvider);
+    
+    // Filter Logic
+    final jobs = transporterState.availableJobs.where((job) {
+      if (_selectedDistricts.isEmpty) return true;
+      final listing = job['listing'] ?? {};
+      final pickup = listing['pickup_district'];
+      final delivery = job['delivery_district'];
+      return (pickup != null && _selectedDistricts.contains(pickup)) || 
+             (delivery != null && _selectedDistricts.contains(delivery));
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Available Jobs'),
         actions: [
+          IconButton(icon: const Icon(Icons.filter_list), onPressed: _showFilterDialog),
+          IconButton(icon: const Icon(Icons.refresh), onPressed: () => ref.read(transporterProvider.notifier).loadAvailableJobs()),
+        ],
+      ),
+      body: transporterState.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : jobs.isEmpty
+              ? const Center(child: Text('No jobs available.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: jobs.length,
+                  itemBuilder: (context, index) => _JobCard(job: jobs[index], isMyDelivery: false),
+                ),
+    );
+  }
+}
+
+// TAB 2: MY DELIVERIES
+class _MyDeliveriesTab extends ConsumerStatefulWidget {
+  const _MyDeliveriesTab();
+
+  @override
+  ConsumerState<_MyDeliveriesTab> createState() => _MyDeliveriesTabState();
+}
+
+class _MyDeliveriesTabState extends ConsumerState<_MyDeliveriesTab> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(transporterProvider.notifier).loadMyDeliveries());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final transporterState = ref.watch(transporterProvider);
+    final deliveries = transporterState.myDeliveries;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('My Deliveries'),
+        actions: [
           IconButton(
-            icon: const Icon(Icons.filter_list),
-            onPressed: _showFilterDialog,
-          ),
-          IconButton(
-            icon: const Icon(Icons.refresh),
-            onPressed: () => ref.refresh(transporterJobsProvider),
-          ),
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              ref.read(authProvider.notifier).logout();
-            },
+            icon: const Icon(Icons.refresh), 
+            onPressed: () => ref.read(transporterProvider.notifier).loadMyDeliveries()
           ),
         ],
       ),
-      body: jobsAsync.when(
-        data: (allJobs) {
-          // Filter Logic
-          final jobs = allJobs.where((job) {
-            if (_selectedDistricts.isEmpty) return true; // Show all if no filter
-
-            final listing = job['listing'] ?? {};
-            final pickupDistrict = listing['pickup_district'];
-            final deliveryDistrict = job['delivery_district'];
-
-            // Check if either pickup or delivery district is in the selected list
-            bool matchPickup = pickupDistrict != null && _selectedDistricts.contains(pickupDistrict);
-            bool matchDelivery = deliveryDistrict != null && _selectedDistricts.contains(deliveryDistrict);
-
-            return matchPickup || matchDelivery;
-          }).toList();
-
-          return jobs.isEmpty
-            ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.local_shipping_outlined, size: 64, color: Colors.grey[400]),
-                    const SizedBox(height: 16),
-                    Text(
-                      _selectedDistricts.isEmpty 
-                        ? 'No jobs available right now.'
-                        : 'No jobs found for selected districts.',
-                      style: TextStyle(color: Colors.grey[600], fontSize: 16),
-                    ),
-                  ],
+      body: transporterState.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : deliveries.isEmpty
+              ? const Center(child: Text('No active deliveries.'))
+              : ListView.builder(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: deliveries.length,
+                  itemBuilder: (context, index) => _JobCard(job: deliveries[index], isMyDelivery: true),
                 ),
-              )
-            : ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: jobs.length,
-                itemBuilder: (context, index) {
-                  final job = jobs[index];
-                  final listing = job['listing'] ?? {};
-                  final buyer = job['buyer'] ?? {};
-                  final buyerProfile = buyer['buyer_profile'] ?? {};
-                  
-                  final title = listing['title'] ?? 'Cargo';
-                  final qty = job['quantity']?.toString() ?? '0';
-                  final unit = listing['unit'] ?? 'kg';
-                  
-                  final pickupAddress = listing['pickup_location_address'] ?? 'Unknown Pickup';
-                  final pickupDistrict = listing['pickup_district'] ?? '';
+    );
+  }
+}
 
-                  final deliveryAddress = job['delivery_address'] ?? buyerProfile['location_address'] ?? buyer['email'] ?? 'Contact Buyer';
-                  final deliveryDistrict = job['delivery_district'] ?? '';
+// TAB 3: PROFILE
+class _ProfileTab extends ConsumerWidget {
+  const _ProfileTab();
 
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 16),
-                    elevation: 3,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                    child: Padding(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            title,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                          ),
-                          const SizedBox(height: 8),
-                          Text('Quantity: $qty $unit', style: const TextStyle(fontSize: 16)),
-                          const Divider(height: 24),
-                          
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.store, color: Colors.green, size: 20),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Pickup From:', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                    Text(pickupAddress, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                    if(pickupDistrict.isNotEmpty)
-                                      Text(pickupDistrict, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Icon(Icons.location_on, color: Colors.red, size: 20),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Text('Deliver To:', style: TextStyle(color: Colors.grey, fontSize: 12)),
-                                    Text(deliveryAddress, style: const TextStyle(fontWeight: FontWeight.w500)),
-                                    if(deliveryDistrict.isNotEmpty)
-                                      Text(deliveryDistrict, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 45,
-                            child: ElevatedButton(
-                              onPressed: () async {
-                                try {
-                                  await ref.read(transporterRepositoryProvider).acceptJob(job['id']);
-                                  if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Job Accepted!'), backgroundColor: Colors.green),
-                                      );
-                                      ref.refresh(transporterJobsProvider);
-                                  }
-                                } catch (e) {
-                                  if (context.mounted) {
-                                      ScaffoldMessenger.of(context).showSnackBar(
-                                        const SnackBar(content: Text('Failed to accept job'), backgroundColor: Colors.red),
-                                      );
-                                  }
-                                }
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.blue[800],
-                                foregroundColor: Colors.white,
-                              ),
-                              child: const Text('Accept Job'),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              );
-        },
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (err, stack) => Center(child: Text('Error: $err')),
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final user = ref.watch(authProvider).user;
+    
+    return Scaffold(
+      appBar: AppBar(title: const Text('Transporter Profile')),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            const CircleAvatar(
+              radius: 50,
+              backgroundColor: Colors.blue,
+              child: Icon(Icons.local_shipping, size: 50, color: Colors.white),
+            ),
+            const SizedBox(height: 16),
+            Text(user?.name ?? 'Transporter', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: const [
+                Icon(Icons.star, color: Colors.amber, size: 20),
+                Text(' 4.8 Rating', style: TextStyle(fontSize: 16, color: Colors.grey)),
+              ],
+            ),
+            const SizedBox(height: 32),
+            
+            // Availability Switch
+            SwitchListTile(
+              title: const Text('Available for Hire'),
+              value: true, 
+              onChanged: (val) {}, // Placeholder
+              secondary: const Icon(Icons.power_settings_new),
+            ),
+            const Divider(),
+
+            // Vehicle Details
+            ListTile(
+              leading: const Icon(Icons.directions_car),
+              title: const Text('Vehicle Details'),
+              subtitle: const Text('Toyota HiAce - WP CAB-1234'),
+            ),
+            const Divider(),
+
+            // Earnings
+            Card(
+              color: Colors.green[50],
+              child: ListTile(
+                leading: const Icon(Icons.attach_money, color: Colors.green),
+                title: const Text('Total Earnings'),
+                trailing: const Text('LKR 12,500.00', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.green)),
+              ),
+            ),
+            const SizedBox(height: 40),
+
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: () => ref.read(authProvider.notifier).logout(),
+                icon: const Icon(Icons.logout),
+                label: const Text('Logout'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.red,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
+  }
+}
+
+// SHARED JOB CARD
+class _JobCard extends ConsumerWidget {
+  final Map<String, dynamic> job;
+  final bool isMyDelivery;
+
+  const _JobCard({required this.job, required this.isMyDelivery});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final listing = job['listing'] ?? {};
+    final buyer = job['buyer'] ?? {};
+    final buyerProfile = buyer['buyer_profile'] ?? {};
+    
+    final title = listing['title'] ?? 'Cargo';
+    final qty = job['quantity']?.toString() ?? '0';
+    final unit = listing['unit'] ?? 'kg';
+    final status = job['status'] ?? 'pending';
+    
+    final pickupAddress = listing['pickup_location_address'] ?? 'Unknown Pickup';
+    final pickupDistrict = listing['pickup_district'] ?? '';
+
+    final deliveryAddress = job['delivery_address'] ?? buyerProfile['location_address'] ?? buyer['email'] ?? 'Contact Buyer';
+    final deliveryDistrict = job['delivery_district'] ?? '';
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      elevation: 2,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                if (isMyDelivery)
+                  Chip(
+                    label: Text(status.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10)),
+                    backgroundColor: _getStatusColor(status),
+                    padding: EdgeInsets.zero,
+                    labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text('Quantity: $qty $unit', style: const TextStyle(fontSize: 16)),
+            const Divider(height: 24),
+            
+            // Pickup
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.store, color: Colors.green, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Pickup From:', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      Text(pickupAddress, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      if(pickupDistrict.isNotEmpty)
+                        Text(pickupDistrict, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            // Delivery
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.location_on, color: Colors.red, size: 20),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('Deliver To:', style: TextStyle(color: Colors.grey, fontSize: 12)),
+                      Text(deliveryAddress, style: const TextStyle(fontWeight: FontWeight.w500)),
+                      if(deliveryDistrict.isNotEmpty)
+                        Text(deliveryDistrict, style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 20),
+            
+            // ACTIONS
+            SizedBox(
+              width: double.infinity,
+              height: 45,
+              child: isMyDelivery 
+                ? _buildStatusButton(ref, context, job['id'], status)
+                : ElevatedButton(
+                    onPressed: () async {
+                      await ref.read(transporterProvider.notifier).updateJobStatus(job['id'], 'driver_assigned');
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Job Accepted!')));
+                      }
+                    },
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.blue[800], foregroundColor: Colors.white),
+                    child: const Text('Accept Job'),
+                  ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget? _buildStatusButton(WidgetRef ref, BuildContext context, int jobId, String status) {
+    if (status == 'driver_assigned') {
+      return ElevatedButton(
+        onPressed: () => ref.read(transporterProvider.notifier).updateJobStatus(jobId, 'shipped'),
+        style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, foregroundColor: Colors.white),
+        child: const Text('Mark as Picked Up'),
+      );
+    } else if (status == 'shipped') {
+      return ElevatedButton(
+        onPressed: () => ref.read(transporterProvider.notifier).updateJobStatus(jobId, 'delivered'),
+        style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white),
+        child: const Text('Mark as Delivered'),
+      );
+    } else if (status == 'delivered') {
+      return OutlinedButton(
+        onPressed: null,
+        child: const Text('Completed'),
+      );
+    }
+    return null;
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'driver_assigned': return Colors.blue;
+      case 'shipped': return Colors.orange;
+      case 'delivered': return Colors.green;
+      case 'completed': return Colors.grey;
+      default: return Colors.grey;
+    }
   }
 }

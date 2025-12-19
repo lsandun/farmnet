@@ -10,27 +10,29 @@ import '../../features/farmer/presentation/screens/add_listing_screen.dart';
 import '../../features/farmer/presentation/screens/listing_detail_screen.dart'; // අලුත් Import එක
 import '../../features/buyer/presentation/screens/buyer_dashboard.dart';
 import '../../features/transporter/presentation/screens/transporter_dashboard.dart';
+import '../../features/auth/presentation/screens/onboarding_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
 
   return GoRouter(
-    initialLocation: '/login',
+    initialLocation: '/onboarding',
     refreshListenable: AuthNotifierListenable(ref.read(authProvider.notifier)),
     redirect: (context, state) {
       final isLoggingIn = state.uri.toString() == '/login';
       final isRegistering = state.uri.toString() == '/register';
+      final isOnboarding = state.uri.toString() == '/onboarding';
       final isAuthenticated = authState.isAuthenticated;
       final userRole = authState.userRole;
 
-      // If not authenticated and not on login/register pages, redirect to login
+      // If not authenticated and not on public pages, redirect to onboarding
       if (!isAuthenticated) {
-        if (isLoggingIn || isRegistering) return null;
-        return '/login';
+        if (isLoggingIn || isRegistering || isOnboarding) return null;
+        return '/onboarding';
       }
 
-      // If authenticated and on login/register pages, redirect to role-specific home
-      if (isAuthenticated && (isLoggingIn || isRegistering)) {
+      // If authenticated and on public pages, redirect to role-specific home
+      if (isAuthenticated && (isLoggingIn || isRegistering || isOnboarding)) {
         if (userRole == 'farmer') return '/farmer-home';
         if (userRole == 'buyer') return '/buyer-home';
         if (userRole == 'transporter') return '/transporter-home';
@@ -40,6 +42,10 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       return null; // No redirect needed
     },
     routes: [
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),

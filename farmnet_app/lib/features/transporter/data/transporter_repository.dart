@@ -22,15 +22,33 @@ class TransporterRepository {
     }
   }
 
-  // Accept Job (Update status to driver_assigned)
-  Future<void> acceptJob(int orderId) async {
+  // Get My Deliveries (Accepted Jobs)
+  Future<List<dynamic>> getMyDeliveries() async {
+    try {
+      final response = await _dioClient.get('/transporter/my-jobs');
+      if (response.data is List) {
+        return response.data;
+      }
+      return [];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Update Job Status
+  Future<void> updateJobStatus(int orderId, String status) async {
     try {
       await _dioClient.put(
         '/orders/$orderId/status',
-        data: {'status': 'driver_assigned'}, // Or 'driver_accepted'
+        data: {'status': status},
       );
     } catch (e) {
       rethrow;
     }
+  }
+
+  // Accept Job (Legacy wrapper)
+  Future<void> acceptJob(int orderId) async {
+    await updateJobStatus(orderId, 'driver_assigned');
   }
 }

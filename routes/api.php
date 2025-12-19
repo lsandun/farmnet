@@ -18,6 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/buyer/orders', [\App\Http\Controllers\OrderController::class, 'getBuyerOrders']);
     Route::put('/orders/{id}/status', [\App\Http\Controllers\OrderController::class, 'updateStatus']);
     Route::get('/transporter/jobs', [\App\Http\Controllers\OrderController::class, 'getAvailableJobs']);
+    Route::get('/transporter/my-jobs', [\App\Http\Controllers\OrderController::class, 'getTransporterJobs']);
     Route::apiResource('orders', \App\Http\Controllers\OrderController::class);
     Route::apiResource('vehicles', \App\Http\Controllers\VehicleController::class);
     Route::apiResource('transport-routes', \App\Http\Controllers\TransportRouteController::class);

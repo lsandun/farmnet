@@ -65,6 +65,26 @@ class OrderController extends Controller
     /**
      * Update the order status.
      */
+    /**
+     * Get active jobs for the authenticated transporter.
+     */
+    public function getTransporterJobs(Request $request)
+    {
+        $user = Auth::user();
+
+        // Return orders assigned to this transporter that are NOT completed
+        $orders = Order::where('transporter_id', $user->id)
+            ->where('status', '!=', 'completed')
+            ->with(['listing', 'buyer', 'farmer'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        return response()->json($orders);
+    }
+
+    /**
+     * Update the order status.
+     */
     public function updateStatus(Request $request, $id)
     {
         $request->validate([
@@ -72,9 +92,23 @@ class OrderController extends Controller
         ]);
 
         $order = Order::findOrFail($id);
+        $user = Auth::user();
 
-        // Optional: Add logic to ensure only authorized users can change specific statuses
-        // For now, we trust the role-based routes/middleware
+        // Transporter Accepting Job
+        if ($request->status === 'driver_assigned') {
+            // Check if already assigned
+            if ($order->transporter_id !== null) {
+                return response()->json(['message' => 'Job already taken'], 400);
+            }
+            $order->transporter_id = $user->id;
+        }
+
+        // Verify Transporter Ownership for subsequent updates
+        if (in_array($request->status, ['shipped', 'delivered'])) {
+            if ($order->transporter_id !== $user->id) {
+                return response()->json(['message' => 'Unauthorized'], 403);
+            }
+        }
 
         $order->update(['status' => $request->status]);
 
