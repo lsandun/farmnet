@@ -9,6 +9,7 @@ class User {
   final String email;
   final String? phone;
   final String role;
+  final String? profileImage; // Added profileImage
   final Map<String, dynamic>? farmerDetails;
   final Map<String, dynamic>? buyerDetails;
   final Map<String, dynamic>? transporterDetails;
@@ -19,6 +20,7 @@ class User {
     required this.email, 
     this.phone,
     required this.role,
+    this.profileImage, // Added to constructor
     this.farmerDetails,
     this.buyerDetails,
     this.transporterDetails,
@@ -31,6 +33,7 @@ class User {
       email: json['email'],
       phone: json['phone'],
       role: json['role'],
+      profileImage: json['profile_image'], // Added mapping
       farmerDetails: json['farmer_profile'],
       buyerDetails: json['buyer_profile'],
       transporterDetails: json['transporter_profile'],
@@ -176,10 +179,10 @@ class AuthNotifier extends StateNotifier<AuthState> {
   }
 
   // Logout
-  Future<void> updateProfile(Map<String, dynamic> data) async {
+  Future<void> updateProfile(Map<String, dynamic> data, {dynamic imageFile}) async { // Added imageFile param
     state = state.copyWith(isLoading: true, errorMessage: null);
     try {
-      final response = await _repository.updateProfile(data);
+      final response = await _repository.updateProfile(data, imageFile: imageFile);
       // Assuming response['user'] contains the updated user object
       final updatedUser = User.fromJson(response['user']);
       state = state.copyWith(

@@ -12,6 +12,10 @@ import '../../features/buyer/presentation/screens/buyer_dashboard.dart';
 import '../../features/transporter/presentation/screens/transporter_dashboard.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/edit_profile_screen.dart';
+import '../presentation/screens/contact_support_screen.dart';
+import '../presentation/screens/settings_screen.dart';
+import '../presentation/screens/order_history_screen.dart';
+import '../presentation/screens/order_details_screen.dart';
 
 final goRouterProvider = Provider<GoRouter>((ref) {
   final authState = ref.watch(authProvider);
@@ -83,6 +87,28 @@ final goRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/edit-profile',
         builder: (context, state) => const EditProfileScreen(),
+      ),
+      GoRoute(
+        path: '/settings',
+        builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/support',
+        builder: (context, state) => const ContactSupportScreen(),
+      ),
+      GoRoute(
+        path: '/order-history',
+        builder: (context, state) {
+          final filter = state.uri.queryParameters['filter'];
+          return OrderHistoryScreen(filter: filter);
+        },
+      ),
+      GoRoute(
+        path: '/order-details',
+        builder: (context, state) {
+          final order = state.extra as Map<String, dynamic>;
+          return OrderDetailsScreen(order: order);
+        },
       ),
     ],
   );

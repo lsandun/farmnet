@@ -18,6 +18,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _qtyController = TextEditingController();
+  final _minQtyController = TextEditingController(text: '1'); // Default 1
   final _priceController = TextEditingController();
   // New Controllers
   final _addressController = TextEditingController();
@@ -43,6 +44,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
     _titleController.dispose();
     _descController.dispose();
     _qtyController.dispose();
+    _minQtyController.dispose();
     _priceController.dispose();
     _addressController.dispose();
     _unitController.dispose();
@@ -104,6 +106,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
         title: _titleController.text.trim(),
         description: _descController.text.trim(),
         quantity: double.parse(_qtyController.text.trim()),
+        minOrderQty: double.parse(_minQtyController.text.trim()),
         price: double.parse(_priceController.text.trim()),
         categoryId: int.parse(_selectedCategory),
         unit: _unitController.text.trim(),
@@ -208,6 +211,13 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                         ),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _minQtyController,
+                    decoration: const InputDecoration(labelText: 'Minimum Order Qty (Default: 1)', border: OutlineInputBorder()),
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: (v) => (v == null || v.isEmpty) ? 'Required' : null,
                   ),
                   const SizedBox(height: 16),
 

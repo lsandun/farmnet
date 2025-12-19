@@ -15,8 +15,20 @@ class ListingController extends Controller
     public function index(Request $request)
     {
         // Start with Active listings only
-        $query = Listing::with(['farmer', 'category'])
-            ->where('status', 'posted'); // Display only 'posted' listings
+        // Start Query
+        $query = Listing::with(['farmer', 'category']);
+
+        // Filter: Farmer ID (For "My Stock" or specific farmer's profile)
+        if ($request->has('farmer_id')) {
+            $query->where('farmer_id', $request->farmer_id);
+            // If viewing specific farmer, we might want to see all statuses OR just posted?
+            // For now, let's NOT enforce 'posted' strictly if filtering by farmer_id, 
+            // OR we can make status optional. 
+            // But to be safe and match user request ("see ONLY my stuff"), 
+            // we'll apply the status filter ONLY if farmer_id is NOT present (Public Market).
+        } else {
+            $query->where('status', 'posted'); // Public market only shows posted
+        }
 
         // Filter: Category
         if ($request->has('category_id')) {
@@ -90,6 +102,7 @@ class ListingController extends Controller
             'title' => 'required|string|max:255',
             'description' => 'required|string',
             'quantity' => 'required|numeric|min:0',
+            'min_order_qty' => 'nullable|numeric|min:0.1',
             'unit' => 'required|string|max:50', // e.g., kg, g, pcs
             'price_per_unit' => 'required|numeric|min:0',
             'currency' => 'required|string|size:3', // LKR
@@ -120,6 +133,7 @@ class ListingController extends Controller
             'title' => $request->title,
             'description' => $request->description,
             'quantity' => $request->quantity,
+            'min_order_qty' => $request->input('min_order_qty', 1),
             'unit' => $request->unit,
             'price_per_unit' => $request->price_per_unit,
             'currency' => $request->currency,
@@ -171,6 +185,7 @@ class ListingController extends Controller
             'title' => 'string|max:255',
             'description' => 'string',
             'quantity' => 'numeric|min:0',
+            'min_order_qty' => 'numeric|min:0.1',
             'unit' => 'string|max:50',
             'price_per_unit' => 'numeric|min:0',
             'currency' => 'string|size:3',

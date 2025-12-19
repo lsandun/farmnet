@@ -81,13 +81,31 @@ class AuthRepository {
     }
   }
   // Update Profile
-  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> data, {dynamic imageFile}) async {
     try {
-      final response = await _dioClient.put(
-        '/profile',
-        data: data,
-      );
-      return response.data;
+      if (imageFile != null) {
+        // Image Upload Path (Multipart)
+        FormData formData = FormData.fromMap(data);
+        String fileName = imageFile.path.split('/').last;
+        formData.files.add(MapEntry(
+            'image',
+            await MultipartFile.fromFile(imageFile.path, filename: fileName),
+        ));
+
+        // Use POST with method spoofing for Laravel Multipart PUT support
+        final response = await _dioClient.post(
+          '/profile?_method=PUT', 
+          data: formData,
+        );
+        return response.data;
+      } else {
+        // Text-Only Path (JSON)
+        final response = await _dioClient.put(
+          '/profile',
+          data: data,
+        );
+        return response.data;
+      }
     } on DioException catch (e) {
       throw Exception('Update profile failed: ${e.message}');
     }

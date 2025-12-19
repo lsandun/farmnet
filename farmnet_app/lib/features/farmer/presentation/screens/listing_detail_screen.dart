@@ -20,6 +20,7 @@ class ListingDetailScreen extends ConsumerWidget {
     final description = listing['description'] ?? 'No Description available.';
     final price = listing['price_per_unit']?.toString() ?? listing['price']?.toString() ?? '0';
     final quantity = listing['quantity']?.toString() ?? '0';
+    final minOrderQty = double.tryParse(listing['min_order_qty']?.toString() ?? '1') ?? 1.0;
     final unit = listing['unit'] ?? 'kg';
     final currency = listing['currency'] ?? 'LKR';
     final status = listing['status'] ?? 'Active';
@@ -301,6 +302,9 @@ class ListingDetailScreen extends ConsumerWidget {
                                                   total = 0.0;
                                                 } else if (input <= 0) {
                                                   errorText = 'Quantity must be > 0';
+                                                  total = 0.0;
+                                                } else if (input < minOrderQty) {
+                                                  errorText = 'Minimum order is $minOrderQty $unit';
                                                   total = 0.0;
                                                 } else if (input > availableQty) {
                                                   errorText = 'Exceeds available quantity';

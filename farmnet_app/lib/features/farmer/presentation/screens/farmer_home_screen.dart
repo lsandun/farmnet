@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../../../core/constants/app_urls.dart';
 import '../providers/listing_provider.dart';
 import '../providers/farmer_provider.dart';
+import '../providers/dashboard_tab_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/farmer_repository.dart';
 
@@ -34,7 +36,10 @@ class _FarmerHomeScreenState extends ConsumerState<FarmerHomeScreen> {
     final ordersAsync = ref.watch(farmerOrdersProvider);
 
     // Calculate Stats
-    final activeListingsCount = listingState.listings.where((l) => (l['status'] ?? 'active') == 'active').length;
+    final activeListingsCount = listingState.listings.where((l) {
+      final status = (l['status'] ?? 'posted').toString().toLowerCase();
+      return status == 'active' || status == 'posted';
+    }).length;
     
     // Default 0 until loaded
     int pendingOrdersCount = 0;
@@ -66,10 +71,15 @@ class _FarmerHomeScreenState extends ConsumerState<FarmerHomeScreen> {
                     const Text('Welcome back to your farm!', style: TextStyle(color: Colors.grey)),
                   ],
                 ),
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 24,
                   backgroundColor: Colors.green,
-                  child: Icon(Icons.person, color: Colors.white),
+                  backgroundImage: user?.profileImage != null
+                      ? NetworkImage('${AppUrls.baseUrl.replaceAll('/api', '')}/storage/${user!.profileImage}')
+                      : null,
+                  child: user?.profileImage == null
+                      ? const Icon(Icons.person, color: Colors.white)
+                      : null,
                 )
               ],
             ),
@@ -78,11 +88,29 @@ class _FarmerHomeScreenState extends ConsumerState<FarmerHomeScreen> {
             // Stats Row
             Row(
               children: [
-                _buildStatCard('Active Listings', activeListingsCount.toString(), Icons.inventory_2, Colors.blue),
+                _buildStatCard(
+                  'Active Listings', 
+                  activeListingsCount.toString(), 
+                  Icons.inventory_2, 
+                  Colors.blue,
+                  onTap: () => ref.read(dashboardTabProvider.notifier).state = 1, // Go to My Stock
+                ),
                 const SizedBox(width: 12),
-                _buildStatCard('Pending Orders', pendingOrdersCount.toString(), Icons.pending_actions, Colors.orange),
+                _buildStatCard(
+                  'Pending Orders', 
+                  pendingOrdersCount.toString(), 
+                  Icons.pending_actions, 
+                  Colors.orange,
+                  onTap: () => context.push('/order-history?filter=pending'),
+                ),
                 const SizedBox(width: 12),
-                _buildStatCard('Completed', completedOrdersCount.toString(), Icons.check_circle, Colors.green),
+                _buildStatCard(
+                  'Completed', 
+                  completedOrdersCount.toString(), 
+                  Icons.check_circle, 
+                  Colors.green,
+                  onTap: () => context.push('/order-history?filter=completed'),
+                ),
               ],
             ),
             const SizedBox(height: 32),
@@ -134,22 +162,30 @@ class _FarmerHomeScreenState extends ConsumerState<FarmerHomeScreen> {
     );
   }
 
-  Widget _buildStatCard(String title, String value, IconData icon, Color color) {
+  Widget _buildStatCard(String title, String value, IconData icon, Color color, {VoidCallback? onTap}) {
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.1),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 28),
-            const SizedBox(height: 8),
-            Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
-            const SizedBox(height: 4),
-            Text(title, style: TextStyle(fontSize: 12, color: color.withOpacity(0.8)), textAlign: TextAlign.center, maxLines: 1),
-          ],
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            decoration: BoxDecoration(
+              color: color.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: color.withOpacity(0.2)),
+            ),
+            child: Column(
+              children: [
+                Icon(icon, color: color, size: 28),
+                const SizedBox(height: 8),
+                Text(value, style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: color)),
+                const SizedBox(height: 4),
+                Text(title, style: TextStyle(fontSize: 12, color: color.withOpacity(0.8)), textAlign: TextAlign.center, maxLines: 1),
+              ],
+            ),
+          ),
         ),
       ),
     );

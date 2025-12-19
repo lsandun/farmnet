@@ -4,6 +4,9 @@ import 'package:go_router/go_router.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/transporter_provider.dart';
 import '../../../../core/constants/districts.dart';
+import '../../../../core/presentation/widgets/loading_shimmer.dart';
+import '../../../../core/presentation/widgets/empty_state_widget.dart';
+import '../../../../core/constants/app_urls.dart';
 
 class TransporterDashboard extends ConsumerStatefulWidget {
   const TransporterDashboard({super.key});
@@ -146,15 +149,21 @@ class _FindJobsTabState extends ConsumerState<_FindJobsTab> {
           IconButton(icon: const Icon(Icons.refresh), onPressed: () => ref.read(transporterProvider.notifier).loadAvailableJobs()),
         ],
       ),
-      body: transporterState.isLoading
-          ? const Center(child: CircularProgressIndicator())
+      body: RefreshIndicator(
+        onRefresh: () async => ref.read(transporterProvider.notifier).loadAvailableJobs(),
+        child: transporterState.isLoading
+          ? const ListingShimmer()
           : jobs.isEmpty
-              ? const Center(child: Text('No jobs available.'))
+              ? const EmptyStateWidget(
+                  message: "No transport jobs available right now.",
+                  icon: Icons.local_shipping_outlined,
+                )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: jobs.length,
                   itemBuilder: (context, index) => _JobCard(job: jobs[index], isMyDelivery: false),
                 ),
+      ),
     );
   }
 }
@@ -189,15 +198,21 @@ class _MyDeliveriesTabState extends ConsumerState<_MyDeliveriesTab> {
           ),
         ],
       ),
-      body: transporterState.isLoading
-          ? const Center(child: CircularProgressIndicator())
+      body: RefreshIndicator(
+        onRefresh: () async => ref.read(transporterProvider.notifier).loadMyDeliveries(),
+        child: transporterState.isLoading
+          ? const ListingShimmer()
           : deliveries.isEmpty
-              ? const Center(child: Text('No active deliveries.'))
+              ? const EmptyStateWidget(
+                  message: "You have no active deliveries.",
+                  icon: Icons.assignment_turned_in_outlined,
+                )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
                   itemCount: deliveries.length,
                   itemBuilder: (context, index) => _JobCard(job: deliveries[index], isMyDelivery: true),
                 ),
+      ),
     );
   }
 }
@@ -240,10 +255,15 @@ class _ProfileTabState extends ConsumerState<_ProfileTab> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 50,
               backgroundColor: Colors.blue,
-              child: Icon(Icons.local_shipping, size: 50, color: Colors.white),
+              backgroundImage: user?.profileImage != null
+                  ? NetworkImage('${AppUrls.baseUrl.replaceAll('/api', '')}/storage/${user!.profileImage}')
+                  : null,
+              child: user?.profileImage == null
+                  ? const Icon(Icons.local_shipping, size: 50, color: Colors.white)
+                  : null,
             ),
             const SizedBox(height: 16),
             Text(user?.name ?? 'Transporter', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
@@ -310,7 +330,28 @@ class _ProfileTabState extends ConsumerState<_ProfileTab> {
                 ),
               ),
             ),
-            const SizedBox(height: 40),
+            const SizedBox(height: 24),
+            
+            // Menu
+             ListTile(
+              leading: const Icon(Icons.history),
+              title: const Text('Job History'),
+               onTap: () => context.push('/order-history'),
+            ),
+            const Divider(),
+             ListTile(
+              leading: const Icon(Icons.settings),
+              title: const Text('Settings'),
+               onTap: () => context.push('/settings'),
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.help_outline),
+              title: const Text('Help & Support'),
+               onTap: () => context.push('/support'),
+            ),
+            const Divider(),
+            const SizedBox(height: 24),
 
             SizedBox(
               width: double.infinity,

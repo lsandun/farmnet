@@ -11,10 +11,10 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::get('/user', [AuthController::class, 'user']);
+    Route::get('/user', [AuthController::class, 'me']); // Changed from 'user' (which didn't exist) to 'me'
     Route::put('/profile', [ProfileController::class, 'update']);
     Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/me', [AuthController::class, 'me']);
+    // Route::get('/me', [AuthController::class, 'me']); // /user and /me can be same, or just keep both pointing to same
 
     Route::apiResource('listings', ListingController::class);
     Route::apiResource('bids', \App\Http\Controllers\BidController::class);
@@ -24,6 +24,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/orders/{id}/status', [OrderController::class, 'updateStatus']);
     Route::get('/transporter/jobs', [OrderController::class, 'getAvailableJobs']);
     Route::get('/transporter/my-jobs', [OrderController::class, 'getTransporterJobs']);
+    Route::get('/transporter/history', [OrderController::class, 'getTransporterHistory']);
     Route::get('/transporter/stats', [OrderController::class, 'getTransporterStats']);
     Route::apiResource('orders', OrderController::class);
     Route::apiResource('vehicles', \App\Http\Controllers\VehicleController::class);
@@ -34,7 +35,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/transport-jobs/{id}/qr', [\App\Http\Controllers\HandoverController::class, 'getQrCode']);
     Route::post('/transport-jobs/{id}/scan', [\App\Http\Controllers\HandoverController::class, 'scanQr']);
 });
-
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// Duplicate /user route removed

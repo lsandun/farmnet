@@ -16,6 +16,7 @@ class FarmerRepository {
     required String description,
     required double quantity,
     required double price,
+    double minOrderQty = 1.0, // Default 1.0 if not specified
     required int categoryId,
     required String unit,
     required String currency,
@@ -30,6 +31,7 @@ class FarmerRepository {
         'title': title,
         'description': description,
         'quantity': quantity,
+        'min_order_qty': minOrderQty,
         'price_per_unit': price, // Mapping price to price_per_unit
         'category_id': categoryId,
         'unit': unit,

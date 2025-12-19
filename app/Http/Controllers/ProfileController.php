@@ -15,17 +15,31 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        // Validate basic user fields
+        // Validate basic user fields and image
         $request->validate([
             'name' => 'required|string|max:255',
             'phone' => 'nullable|string|max:20',
+            'image' => 'nullable|image|max:2048', // 2MB Max
         ]);
 
+        // Handle Image Upload
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->store('profiles', 'public');
+            $user->profile_image = 'profiles/' . basename($path); // Store relative path or full 'storage/profiles/...' depending on setup. 
+            // In ListingController we used just the path. Let's consistency check.
+            // Usually storage link makes 'public/storage' map to 'storage/app/public'.
+            // If I store in 'profiles' disk 'public', file is at 'storage/app/public/profiles/file.jpg'.
+            // URL is '.../storage/profiles/file.jpg'.
+            // Listing uses: $request->file('image')->store('listings', 'public');
+            // And stores: "listings/..." in DB.
+            // Frontend prepends base url + /storage/.
+            $user->profile_image = $path; // 'profiles/filename.jpg'
+        }
+
         // Update User table
-        $user->update([
-            'name' => $request->name,
-            'phone' => $request->phone,
-        ]);
+        $user->name = $request->name;
+        $user->phone = $request->phone;
+        $user->save();
 
         // Role specific updates
         if ($user->role === 'farmer') {
@@ -49,11 +63,6 @@ class ProfileController extends Controller
                 'is_available' => 'sometimes|boolean',
             ]);
 
-            // Prepare update data, only including fields present in request or maintaining existing
-            // Note: existing approach overwrites entire row of fields passed to updateOrCreate's 2nd arg.
-            // But vehicle_type etc are from form. is_available might come separately.
-            // Better to use update method on the relationship or model instance.
-
             $profile = TransporterProfile::firstOrCreate(['user_id' => $user->id]);
 
             if ($request->has('vehicle_type'))
@@ -63,7 +72,7 @@ class ProfileController extends Controller
             if ($request->has('location_address'))
                 $profile->location_address = $request->location_address;
             if ($request->has('is_available'))
-                $profile->is_available = $request->is_available;
+                $profile->is_available = filter_var($request->is_available, FILTER_VALIDATE_BOOLEAN);
 
             $profile->save();
         } elseif ($user->role === 'buyer') {
@@ -79,7 +88,8 @@ class ProfileController extends Controller
             );
         }
 
-        // Refresh user to get latest data including relationships
+        // Refresh user to get latest data
+        $user->refresh();
         $user->load(['farmerProfile', 'buyerProfile', 'transporterProfile']);
 
         return response()->json([

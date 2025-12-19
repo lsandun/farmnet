@@ -7,6 +7,10 @@ import '../providers/farmer_provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../../data/farmer_repository.dart';
 import 'farmer_home_screen.dart';
+import '../../../../core/presentation/widgets/loading_shimmer.dart';
+import '../../../../core/presentation/widgets/empty_state_widget.dart';
+
+import '../providers/dashboard_tab_provider.dart';
 
 class FarmerDashboard extends ConsumerStatefulWidget {
   const FarmerDashboard({super.key});
@@ -16,27 +20,28 @@ class FarmerDashboard extends ConsumerStatefulWidget {
 }
 
 class _FarmerDashboardState extends ConsumerState<FarmerDashboard> {
-  int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref.read(listingProvider.notifier).loadListings();
+      // Reset tab on init if desired, or persist. Resetting ensures consistent "Home" entry.
+      // ref.read(dashboardTabProvider.notifier).state = 0; 
     });
   }
 
   void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
+    ref.read(dashboardTabProvider.notifier).state = index;
   }
 
   @override
   Widget build(BuildContext context) {
+    final selectedIndex = ref.watch(dashboardTabProvider);
+
     return Scaffold(
       body: IndexedStack(
-        index: _selectedIndex,
+        index: selectedIndex,
         children: const [
           FarmerHomeScreen(),
           _MyStockTab(),
@@ -52,11 +57,11 @@ class _FarmerDashboardState extends ConsumerState<FarmerDashboard> {
           BottomNavigationBarItem(icon: Icon(Icons.shopping_bag), label: 'Orders'),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profile'),
         ],
-        currentIndex: _selectedIndex,
+        currentIndex: selectedIndex,
         selectedItemColor: Colors.green[800],
         onTap: _onItemTapped,
       ),
-      floatingActionButton: _selectedIndex == 1 
+      floatingActionButton: selectedIndex == 1 
         ? FloatingActionButton(
             onPressed: () => context.push('/add-listing'),
             backgroundColor: Colors.green[700],
@@ -78,22 +83,15 @@ class _MyStockTab extends ConsumerWidget {
     
     return Scaffold(
       appBar: AppBar(title: const Text('My Stock'), automaticallyImplyLeading: false),
-      body: listingState.isLoading
-          ? const Center(child: CircularProgressIndicator())
+      body: RefreshIndicator(
+        onRefresh: () async => ref.refresh(listingProvider),
+        child: listingState.isLoading
+          ? const ListingShimmer()
           : listingState.listings.isEmpty
-              ? Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.list_alt, size: 64, color: Colors.grey[400]),
-                      const SizedBox(height: 16),
-                      const Text(
-                        'No listings yet.\nTap + to add one.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.grey, fontSize: 16),
-                      ),
-                    ],
-                  ),
+              ? EmptyStateWidget(
+                  message: "You haven't added any harvest yet.",
+                  icon: Icons.grass,
+                  onRefresh: () => context.push('/add-listing'),
                 )
               : ListView.builder(
                   padding: const EdgeInsets.all(16),
@@ -171,6 +169,7 @@ class _MyStockTab extends ConsumerWidget {
                     );
                   },
                 ),
+      ),
     );
   }
 }
@@ -193,19 +192,15 @@ class _OrdersTab extends ConsumerWidget {
           )
         ],
       ),
-      body: ordersAsync.when(
-        data: (orders) => orders.isEmpty
-          ? Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.shopping_basket_outlined, size: 64, color: Colors.grey[400]),
-                  const SizedBox(height: 16),
-                  const Text('No orders yet.', style: TextStyle(color: Colors.grey, fontSize: 16)),
-                ],
-              ),
-            )
-          : ListView.builder(
+      body: RefreshIndicator(
+        onRefresh: () async => ref.refresh(farmerOrdersProvider),
+        child: ordersAsync.when(
+          data: (orders) => orders.isEmpty
+            ? const EmptyStateWidget(
+                message: "No orders yet.",
+                icon: Icons.shopping_bag_outlined,
+              )
+            : ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: orders.length,
               itemBuilder: (context, index) {
@@ -272,9 +267,10 @@ class _OrdersTab extends ConsumerWidget {
                 );
               },
             ),
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => const ListingShimmer(),
         error: (err, stack) => Center(child: Text('Error: $err')),
       ),
+    ),
     );
   }
 }
@@ -291,10 +287,15 @@ class _ProfileTab extends ConsumerWidget {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            const CircleAvatar(
+            CircleAvatar(
               radius: 50,
               backgroundColor: Colors.green,
-              child: Icon(Icons.agriculture, size: 50, color: Colors.white),
+              backgroundImage: user?.profileImage != null
+                  ? NetworkImage('${AppUrls.baseUrl.replaceAll('/api', '')}/storage/${user!.profileImage}')
+                  : null,
+              child: user?.profileImage == null
+                  ? const Icon(Icons.agriculture, size: 50, color: Colors.white)
+                  : null,
             ),
              const SizedBox(height: 16),
              Row(
@@ -327,14 +328,20 @@ class _ProfileTab extends ConsumerWidget {
             // Menu
             ListTile(
               leading: const Icon(Icons.settings),
-              title: const Text('Farm Settings'),
-               onTap: () {},
+              title: const Text('Settings'),
+               onTap: () => context.push('/settings'),
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.help_outline),
+              title: const Text('Help & Support'),
+               onTap: () => context.push('/support'),
             ),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.history),
               title: const Text('Order History'),
-               onTap: () {},
+               onTap: () => context.push('/order-history'),
             ),
              const Divider(),
              const SizedBox(height: 24),

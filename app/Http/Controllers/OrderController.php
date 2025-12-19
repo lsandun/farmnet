@@ -83,6 +83,22 @@ class OrderController extends Controller
     }
 
     /**
+     * Get completed jobs for the authenticated transporter.
+     */
+    public function getTransporterHistory(Request $request)
+    {
+        $user = Auth::user();
+
+        $orders = Order::where('transporter_id', $user->id)
+            ->whereIn('status', ['delivered', 'completed'])
+            ->with(['listing', 'buyer', 'farmer'])
+            ->orderBy('updated_at', 'desc')
+            ->get();
+
+        return response()->json($orders);
+    }
+
+    /**
      * Get transporter statistics (Earnings & Job Count).
      */
     public function getTransporterStats(Request $request)
@@ -149,6 +165,7 @@ class OrderController extends Controller
         // We need to ensure we can access these addresses.
 
         $orders = Order::where('status', 'ready_for_pickup')
+            ->whereNull('transporter_id') // Ensure job is not doubly assigned
             ->with(['listing', 'buyer', 'buyer.buyerProfile', 'farmer.farmerProfile'])
             ->orderBy('updated_at', 'desc')
             ->get();
