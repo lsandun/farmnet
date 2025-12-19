@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import '../../constants/app_urls.dart';
+import '../../../features/auth/presentation/providers/auth_provider.dart';
+import '../../../features/buyer/presentation/widgets/rate_order_dialog.dart';
+import '../../../features/buyer/presentation/screens/buyer_dashboard.dart'; // For refreshing provider
 
 class OrderDetailsScreen extends ConsumerWidget {
   final Map<String, dynamic> order;
@@ -181,6 +184,40 @@ class OrderDetailsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
+            
+            // Rate Button for Buyer
+            if (ref.watch(authProvider).user?.role == 'buyer' && 
+                (status == 'DELIVERED' || status == 'COMPLETED') && 
+                order['is_reviewed'] != true)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 30),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      showDialog(
+                        context: context, 
+                        builder: (context) => RateOrderDialog(
+                          orderId: order['id'], 
+                          onSuccess: () {
+                             // Refresh orders logic if needed
+                             // Since we are in core package, we can't easily refresh specific buyer provider without dependency.
+                             // But we imported it.
+                             ref.invalidate(buyerOrdersProvider); 
+                          }
+                        )
+                      );
+                    },
+                    icon: const Icon(Icons.star),
+                    label: const Text('Rate Farmer'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.amber, 
+                      foregroundColor: Colors.black,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                  ),
+                ),
+              ),
           ],
         ),
       ),

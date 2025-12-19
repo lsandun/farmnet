@@ -9,6 +9,7 @@ import '../../features/farmer/presentation/screens/add_listing_screen.dart';
 import '../../features/farmer/presentation/screens/add_listing_screen.dart';
 import '../../features/farmer/presentation/screens/listing_detail_screen.dart'; // අලුත් Import එක
 import '../../features/buyer/presentation/screens/buyer_dashboard.dart';
+import '../../features/buyer/presentation/screens/farmer_profile_screen.dart';
 import '../../features/transporter/presentation/screens/transporter_dashboard.dart';
 import '../../features/auth/presentation/screens/onboarding_screen.dart';
 import '../../features/auth/presentation/screens/edit_profile_screen.dart';
@@ -108,6 +109,17 @@ final goRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final order = state.extra as Map<String, dynamic>;
           return OrderDetailsScreen(order: order);
+        },
+      ),
+      GoRoute(
+        path: '/farmer-profile',
+        builder: (context, state) {
+          final extras = state.extra as Map<String, dynamic>;
+          return FarmerProfileScreen(
+            farmerId: extras['id'],
+            farmerName: extras['name'],
+            profileImage: extras['image'],
+          );
         },
       ),
     ],

@@ -16,12 +16,9 @@ class Review extends Model
         'rating',
         'comment',
         'type',
+        'reply_comment',
+        'reply_date'
     ];
-
-    public function order()
-    {
-        return $this->belongsTo(Order::class);
-    }
 
     public function reviewer()
     {
@@ -31,5 +28,22 @@ class Review extends Model
     public function reviewee()
     {
         return $this->belongsTo(User::class, 'reviewee_id');
+    }
+
+    public function images()
+    {
+        return $this->hasMany(ReviewImage::class);
+    }
+
+    public function likes()
+    {
+        return $this->hasMany(ReviewLike::class);
+    }
+
+    // Duplicate reviewee method removed
+
+    public function order()
+    {
+        return $this->belongsTo(Order::class);
     }
 }

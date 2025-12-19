@@ -113,6 +113,49 @@ class ListingDetailScreen extends ConsumerWidget {
                   ),
                   const SizedBox(height: 16),
 
+                  // Seller Info
+                  if (listing['farmer'] != null)
+                    InkWell(
+                      onTap: () {
+                         context.push('/farmer-profile', extra: {
+                           'id': listing['farmer']['id'],
+                           'name': listing['farmer']['name'],
+                           'image': listing['farmer']['profile_image'] // Assuming this field exists or needs mapping
+                         });
+                      },
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8.0),
+                        child: Row(
+                          children: [
+                            CircleAvatar(
+                              radius: 20,
+                              backgroundColor: Colors.green.shade100,
+                              backgroundImage: listing['farmer']['profile_image'] != null
+                                  ? NetworkImage('${AppUrls.baseUrl.replaceAll('/api', '')}/storage/${listing['farmer']['profile_image']}')
+                                  : null,
+                              child: listing['farmer']['profile_image'] == null 
+                                ? const Icon(Icons.person, color: Colors.green) 
+                                : null,
+                            ),
+                            const SizedBox(width: 12),
+                            Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('Sold by', style: TextStyle(color: Colors.grey[600], fontSize: 12)),
+                                Text(
+                                  listing['farmer']['name'] ?? 'Unknown Farmer',
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.blue),
+                                ),
+                              ],
+                            ),
+                            const Spacer(),
+                            const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 16),
+
                   // Price & Quantity Card
                   Container(
                     padding: const EdgeInsets.all(16),

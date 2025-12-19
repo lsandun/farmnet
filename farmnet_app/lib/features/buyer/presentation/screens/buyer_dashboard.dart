@@ -7,6 +7,7 @@ import '../../../../core/constants/app_urls.dart';
 // Import steps for cleaner code structure usage
 import 'buyer_home_screen.dart';
 import '../../data/buyer_repository.dart';
+import '../widgets/rate_order_dialog.dart';
 
 final buyerOrdersProvider = FutureProvider.autoDispose<List<dynamic>>((ref) async {
   // We can reuse Farmer's logic or create a dedicated method in BuyerRepository if needed. 
@@ -137,43 +138,75 @@ class _OrdersTabState extends ConsumerState<_OrdersTab> {
                     return Card(
                       margin: const EdgeInsets.only(bottom: 12),
                       clipBehavior: Clip.antiAlias,
-                      child: InkWell(
-                        onTap: () => context.push('/order-details', extra: order),
-                        child:  ListTile(
-                          contentPadding: const EdgeInsets.all(12),
-                          leading: Container(
-                            width: 50, height: 50,
-                            decoration: BoxDecoration(
-                              color: Colors.grey[200],
-                              borderRadius: BorderRadius.circular(8),
-                              image: imageUrl != null 
-                                ? DecorationImage(image: NetworkImage(imageUrl), fit: BoxFit.cover)
-                                : null
-                            ),
-                            child: imageUrl == null ? const Icon(Icons.image, size: 20, color: Colors.grey) : null,
-                          ),
-                          title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Sold by ${farmer['name']}', style: const TextStyle(fontSize: 12)),
-                              const SizedBox(height: 4),
-                              Text('Qty: $quantity • Total: LKR $total', style: TextStyle(color: Colors.green[800], fontWeight: FontWeight.bold)),
-                            ],
-                          ),
-                          trailing: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Chip(
-                                label: Text(status.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10)),
-                                backgroundColor: _getStatusColor(status),
-                                padding: EdgeInsets.zero,
-                                labelPadding: const EdgeInsets.symmetric(horizontal: 8),
-                                visualDensity: VisualDensity.compact,
+                      child: Column(
+                        children: [
+                          InkWell(
+                            onTap: () => context.push('/order-details', extra: order),
+                            child:  ListTile(
+                              contentPadding: const EdgeInsets.all(12),
+                              leading: Container(
+                                width: 50, height: 50,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey[200],
+                                  borderRadius: BorderRadius.circular(8),
+                                  image: imageUrl != null 
+                                    ? DecorationImage(image: NetworkImage(imageUrl), fit: BoxFit.cover)
+                                    : null
+                                ),
+                                child: imageUrl == null ? const Icon(Icons.image, size: 20, color: Colors.grey) : null,
                               ),
-                            ],
+                              title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                              subtitle: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text('Sold by ${farmer['name']}', style: const TextStyle(fontSize: 12)),
+                                  const SizedBox(height: 4),
+                                  Text('Qty: $quantity • Total: LKR $total', style: TextStyle(color: Colors.green[800], fontWeight: FontWeight.bold)),
+                                ],
+                              ),
+                              trailing: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Chip(
+                                    label: Text(status.toUpperCase(), style: const TextStyle(color: Colors.white, fontSize: 10)),
+                                    backgroundColor: _getStatusColor(status),
+                                    padding: EdgeInsets.zero,
+                                    labelPadding: const EdgeInsets.symmetric(horizontal: 8),
+                                    visualDensity: VisualDensity.compact,
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
+                          if ((status == 'completed' || status == 'delivered') && order['is_reviewed'] != true)
+                            Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: OutlinedButton.icon(
+                                  onPressed: () {
+                                    showDialog(
+                                      context: context, 
+                                      builder: (context) => RateOrderDialog(
+                                        orderId: order['id'], 
+                                        onSuccess: () {
+                                           // Refresh orders
+                                           ref.refresh(buyerOrdersProvider); // or invalidate
+                                           ref.read(buyerProvider.notifier).loadMyOrders();
+                                        }
+                                      )
+                                    );
+                                  },
+                                  icon: const Icon(Icons.star_rate, size: 18),
+                                  label: const Text('Rate Farmer'),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.orange,
+                                    side: const BorderSide(color: Colors.orange),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     );
                   },
@@ -230,13 +263,26 @@ class _ProfileTab extends ConsumerWidget {
             if (user?.phone != null)
               Text(user!.phone!, style: const TextStyle(fontSize: 16, color: Colors.grey)),
             const SizedBox(height: 8),
-            if (user?.buyerDetails?['location_address'] != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  user!.buyerDetails!['location_address'], 
-                  style: const TextStyle(fontSize: 14, color: Colors.grey),
-                  textAlign: TextAlign.center,
+            if (user?.buyerDetails?['location_address'] != null && user!.buyerDetails!['location_address'].isNotEmpty)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.grey[100],
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.location_on, size: 16, color: Colors.green),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        user!.buyerDetails!['location_address'],
+                        style: const TextStyle(fontSize: 14, color: Colors.black87),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             const SizedBox(height: 16),

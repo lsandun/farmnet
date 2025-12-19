@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/dio_client.dart';
+import 'models/review_model.dart';
 
 final buyerRepositoryProvider = Provider<BuyerRepository>((ref) {
   return BuyerRepository();
@@ -43,6 +44,7 @@ class BuyerRepository {
       rethrow;
     }
   }
+
   // Place Order
   Future<void> placeOrder({
     required int listingId,
@@ -66,6 +68,7 @@ class BuyerRepository {
       rethrow;
     }
   }
+
   // Get My Orders
   Future<List<dynamic>> getMyOrders() async {
     try {
@@ -74,6 +77,70 @@ class BuyerRepository {
         return response.data;
       }
       return [];
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Submit Review
+  Future<void> submitReview({
+    required int orderId,
+    required double rating,
+    required String comment,
+    List<String> imagePaths = const [],
+  }) async {
+    try {
+      final formData = FormData.fromMap({
+        'order_id': orderId,
+        'rating': rating,
+        'comment': comment,
+      });
+
+      if (imagePaths.isNotEmpty) {
+        for (var path in imagePaths) {
+          formData.files.add(MapEntry(
+            'images[]',
+            await MultipartFile.fromFile(path),
+          ));
+        }
+      }
+
+      await _dioClient.post(
+        '/reviews',
+        data: formData,
+      );
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Toggle Like
+  Future<Map<String, dynamic>> toggleLike(int reviewId) async {
+    try {
+      final response = await _dioClient.post('/reviews/$reviewId/like');
+      return response.data;
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Get Farmer Reviews
+  Future<FarmerReviewsResponse> getFarmerReviews(int farmerId) async {
+    try {
+      final response = await _dioClient.get('/farmers/$farmerId/reviews');
+      return FarmerReviewsResponse.fromJson(response.data);
+    } catch (e) {
+      rethrow;
+    }
+  }
+
+  // Reply to Review
+  Future<void> replyToReview(int reviewId, String reply) async {
+    try {
+      await _dioClient.post(
+        '/reviews/$reviewId/reply',
+        data: {'reply_comment': reply},
+      );
     } catch (e) {
       rethrow;
     }

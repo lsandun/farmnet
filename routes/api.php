@@ -34,5 +34,11 @@ Route::middleware('auth:sanctum')->group(function () {
     // QR Handover Routes
     Route::get('/transport-jobs/{id}/qr', [\App\Http\Controllers\HandoverController::class, 'getQrCode']);
     Route::post('/transport-jobs/{id}/scan', [\App\Http\Controllers\HandoverController::class, 'scanQr']);
+
+    // Reviews
+    Route::post('/reviews', [\App\Http\Controllers\ReviewController::class, 'store']);
+    Route::get('/farmers/{id}/reviews', [\App\Http\Controllers\ReviewController::class, 'getFarmerReviews']);
+    Route::post('/reviews/{id}/like', [\App\Http\Controllers\ReviewController::class, 'toggleLike']);
+    Route::post('/reviews/{id}/reply', [\App\Http\Controllers\ReviewController::class, 'reply']);
 });
 // Duplicate /user route removed

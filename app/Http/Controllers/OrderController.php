@@ -56,6 +56,7 @@ class OrderController extends Controller
 
         $orders = Order::where('buyer_id', $user->id)
             ->with(['listing.farmer']) // Load Listing and Farmer details
+            ->withExists('reviews as is_reviewed') // Check if reviewed
             ->orderBy('created_at', 'desc')
             ->get();
 
