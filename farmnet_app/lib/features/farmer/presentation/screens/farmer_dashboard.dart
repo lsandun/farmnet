@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/constants/app_urls.dart';
 import '../providers/listing_provider.dart';
 import '../providers/farmer_provider.dart';
@@ -216,53 +217,94 @@ class _OrdersTab extends ConsumerWidget {
                 final totalAmount = order['total_amount']?.toString() ?? '0.00';
                 final currency = listing['currency'] ?? 'LKR';
 
+                String? imageUrl;
+                if (listing['images'] != null && (listing['images'] as List).isNotEmpty) {
+                    final firstImage = listing['images'][0];
+                    if (firstImage is String) imageUrl = firstImage;
+                    else if (firstImage is Map) imageUrl = firstImage['image_path'] ?? firstImage['url'];
+                }
+
+                Color statusColor;
+                Color statusBgColor;
+                if (status == 'pending') {
+                   statusColor = Colors.orange[800]!;
+                   statusBgColor = Colors.orange[50]!;
+                } else if (status == 'completed' || status == 'delivered') {
+                   statusColor = Colors.green[800]!;
+                   statusBgColor = Colors.green[50]!;
+                } else if (status == 'cancelled') {
+                   statusColor = Colors.red[800]!;
+                   statusBgColor = Colors.red[50]!;
+                } else {
+                   statusColor = Colors.blue[800]!;
+                   statusBgColor = Colors.blue[50]!;
+                }
+                
+                final dateCreated = DateTime.tryParse(order['created_at'] ?? '');
+                final formattedDate = dateCreated != null ? DateFormat('MMM dd, yyyy').format(dateCreated) : '';
+
                 return Card(
                   margin: const EdgeInsets.only(bottom: 12),
-                  child: ExpansionTile(
-                    title: Text(listingName, style: const TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: Text('Qty: $quantity $unit • $currency $totalAmount'),
-                    leading: CircleAvatar(
-                      backgroundColor: status == 'pending' ? Colors.orange[100] : Colors.green[100],
-                      child: Icon(Icons.shopping_bag, color: status == 'pending' ? Colors.orange : Colors.green, size: 20),
-                    ),
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Buyer: $buyerName'),
-                            Text('Contact: ${buyer['email'] ?? 'N/A'}'),
-                            const SizedBox(height: 16),
-                            if (status == 'pending')
-                              SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton(
-                                  onPressed: () async {
-                                    try {
-                                      await ref.read(farmerRepositoryProvider).updateOrderStatus(order['id'], 'ready_for_pickup');
-                                      if (context.mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Marked Ready!')));
-                                        ref.refresh(farmerOrdersProvider);
-                                      }
-                                    } catch (e) {/*Error*/}
-                                  },
-                                  style: ElevatedButton.styleFrom(backgroundColor: Colors.blue),
-                                  child: const Text('Mark Ready for Pickup', style: TextStyle(color: Colors.white)),
+                  elevation: 2,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  child: InkWell(
+                    onTap: () => context.push('/farmer-order-detail', extra: order),
+                    borderRadius: BorderRadius.circular(16),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12.0),
+                      child: Row(
+                        children: [
+                          // Product Image
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(12),
+                            child: Container(
+                              width: 80, height: 80,
+                              color: Colors.grey[200],
+                              child: imageUrl != null 
+                                ? Image.network('${AppUrls.baseUrl.replaceAll('/api', '')}/storage/$imageUrl', fit: BoxFit.cover,
+                                   errorBuilder: (_,__,___) => const Icon(Icons.shopping_bag, color: Colors.grey))
+                                : const Icon(Icons.shopping_bag, color: Colors.grey),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          
+                          // Details
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(listingName, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                const SizedBox(height: 4),
+                                Text('$quantity $unit • $currency $totalAmount', style: TextStyle(color: Colors.grey[600], fontSize: 13)),
+                                const SizedBox(height: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: statusBgColor,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(color: statusColor.withOpacity(0.3)),
+                                  ),
+                                  child: Text(
+                                    status.toUpperCase(),
+                                    style: TextStyle(color: statusColor, fontSize: 10, fontWeight: FontWeight.bold),
+                                  ),
                                 ),
-                              )
-                            else 
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(8),
-                                alignment: Alignment.center,
-                                color: Colors.grey[100],
-                                child: Text('Status: ${status.toUpperCase()}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                              )
-                          ],
-                        ),
+                              ],
+                            ),
+                          ),
+
+                          // Date
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                               Text(formattedDate, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                               const SizedBox(height: 8),
+                               const Icon(Icons.chevron_right, color: Colors.grey),
+                            ],
+                          )
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 );
               },
@@ -342,6 +384,12 @@ class _ProfileTab extends ConsumerWidget {
               leading: const Icon(Icons.history),
               title: const Text('Order History'),
                onTap: () => context.push('/order-history'),
+            ),
+             const Divider(),
+             ListTile(
+              leading: const Icon(Icons.rate_review),
+              title: const Text('My Reviews'),
+              onTap: () => context.push('/farmer-reviews'),
             ),
              const Divider(),
              const SizedBox(height: 24),

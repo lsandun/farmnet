@@ -63,7 +63,7 @@ class ReviewController extends Controller
         $currentUserId = Auth::guard('sanctum')->id(); // Can be null if public
 
         $reviews = Review::where('reviewee_id', $userId)
-            ->with(['reviewer', 'images', 'likes']) // Load relations
+            ->with(['reviewer', 'images', 'likes', 'order.listing.images']) // Load relations
             ->orderBy('created_at', 'desc')
             ->get();
 

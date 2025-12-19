@@ -6,8 +6,9 @@ import '../../features/auth/presentation/screens/login_screen.dart';
 import '../../features/auth/presentation/screens/register_screen.dart';
 import '../../features/farmer/presentation/screens/farmer_dashboard.dart';
 import '../../features/farmer/presentation/screens/add_listing_screen.dart';
-import '../../features/farmer/presentation/screens/add_listing_screen.dart';
-import '../../features/farmer/presentation/screens/listing_detail_screen.dart'; // අලුත් Import එක
+import '../../features/farmer/presentation/screens/listing_detail_screen.dart'; 
+import '../../features/farmer/presentation/screens/my_reviews_screen.dart';
+import '../../features/farmer/presentation/screens/farmer_order_detail_screen.dart';
 import '../../features/buyer/presentation/screens/buyer_dashboard.dart';
 import '../../features/buyer/presentation/screens/farmer_profile_screen.dart';
 import '../../features/transporter/presentation/screens/transporter_dashboard.dart';
@@ -76,7 +77,15 @@ final goRouterProvider = Provider<GoRouter>((ref) {
           return ListingDetailScreen(listing: listing);
         },
       ),
-
+      GoRoute(
+        path: '/farmer-order-detail',
+        builder: (context, state) => FarmerOrderDetailScreen(order: state.extra as Map<String, dynamic>),
+      ),
+      // New route for farmer reviews
+      GoRoute(
+        path: '/farmer-reviews',
+        builder: (context, state) => const MyReviewsScreen(),
+      ),
       GoRoute(
         path: '/buyer-home',
         builder: (context, state) => const BuyerDashboard(),

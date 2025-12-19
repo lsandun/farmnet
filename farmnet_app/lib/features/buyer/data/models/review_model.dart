@@ -8,6 +8,9 @@ class Review {
   final String createdAt;
   final Map<String, dynamic>? reviewer;
 
+  final String? productName;
+  final String? productImage;
+
   Review({
     required this.id,
     required this.orderId,
@@ -22,6 +25,8 @@ class Review {
     this.isLikedByMe = false,
     this.replyComment,
     this.replyDate,
+    this.productName,
+    this.productImage,
   });
 
   final List<String> images;
@@ -31,6 +36,16 @@ class Review {
   final String? replyDate;
 
   factory Review.fromJson(Map<String, dynamic> json) {
+    String? prodName;
+    String? prodImg;
+    
+    if (json['order'] != null && json['order']['listing'] != null) {
+       prodName = json['order']['listing']['title'];
+       if (json['order']['listing']['images'] != null && (json['order']['listing']['images'] as List).isNotEmpty) {
+         prodImg = json['order']['listing']['images'][0]['image_path'];
+       }
+    }
+
     return Review(
       id: json['id'],
       orderId: json['order_id'],
@@ -47,6 +62,8 @@ class Review {
       isLikedByMe: json['is_liked_by_me'] ?? false,
       replyComment: json['reply_comment'],
       replyDate: json['reply_date'],
+      productName: prodName,
+      productImage: prodImg,
     );
   }
 }

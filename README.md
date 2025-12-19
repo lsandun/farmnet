@@ -23,16 +23,21 @@
 ## ✨ Key Features
 
 ### 👨‍🌾 For Farmers
-- **Manage Listings:** Create, edit, and delete produce listings with images, prices, and quantities.
-- **Order Management:** View incoming orders, accept/reject them, and track delivery status.
-- **Profile & Reputation:** View ratings and reviews from buyers.
-- **Reply to Reviews:** Engage with buyers by replying to their feedback.
+- **Manage Listings:** Create, edit, and delete produce listings with images and prices.
+- **Enhanced Order Management:**
+    -   **Visual Dashboard:** View incoming orders in a clean, visual list with product images and status tags.
+    -   **Detail View:** Click to see full order details, including buyer contact info, and manage order status (e.g., "Mark as Ready").
+- **My Reviews Dashboard:**
+    -   **Performance Overview:** View your **Overall Star Score** and total review count at a glance.
+    -   **Interactive Reviews:** Expandable review cards showing product details, buyer photos, and comments.
+    -   **Reply System:** Directly reply to buyer reviews from the app.
 
 ### 🛒 For Buyers
 - **Marketplace:** Browse fresh produce by category, district, or price.
 - **Advanced Search:** Filter listings by location, price range, and quantity.
 - **Ordering:** Place direct orders with quantity selection and delivery address.
-- **Review System:** Rate farmers, write comments, **upload photos**, and **like** helpful reviews.
+- **Detailed Reviews:** Rate farmers, write comments, **upload photos**, and see the specific **product ordered** in reviews.
+- **Social Features:** Like helpful reviews and see farmer replies.
 
 ### 🚚 For Transporters
 - **Job Board:** View available transport jobs based on location.

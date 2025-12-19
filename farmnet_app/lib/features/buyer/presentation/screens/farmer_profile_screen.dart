@@ -269,6 +269,7 @@ class _ReviewLikeButton extends ConsumerStatefulWidget {
 class _ReviewLikeButtonState extends ConsumerState<_ReviewLikeButton> {
   late bool _isLiked;
   late int _count;
+  bool _isLoading = false;
 
   @override
   void initState() {
@@ -290,8 +291,11 @@ class _ReviewLikeButtonState extends ConsumerState<_ReviewLikeButton> {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () async {
+      borderRadius: BorderRadius.circular(20),
+      onTap: _isLoading ? null : () async {
          setState(() {
+           _isLoading = true;
+           // Optimistic Update
            _isLiked = !_isLiked;
            _count += _isLiked ? 1 : -1;
          });
@@ -300,34 +304,43 @@ class _ReviewLikeButtonState extends ConsumerState<_ReviewLikeButton> {
            final result = await ref.read(buyerRepositoryProvider).toggleLike(widget.review.id);
            if (mounted) {
              setState(() {
+               _isLoading = false;
                _count = result['likes_count'];
                _isLiked = result['is_liked'];
              });
            }
          } catch (e) {
            if (mounted) {
+             // Revert
              setState(() {
+               _isLoading = false;
                _isLiked = !_isLiked;
                _count += _isLiked ? 1 : -1;
              });
-             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Failed to like review'), backgroundColor: Colors.red));
+             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Connection failed'), backgroundColor: Colors.red));
            }
          }
       },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        decoration: BoxDecoration(
+          color: _isLiked ? Colors.blue.withOpacity(0.1) : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: _isLiked ? Colors.blue : Colors.grey[300]!),
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               _isLiked ? Icons.thumb_up : Icons.thumb_up_outlined,
               size: 16,
-              color: _isLiked ? Colors.blue : Colors.grey,
+              color: _isLiked ? Colors.blue : Colors.grey[600],
             ),
             const SizedBox(width: 6),
             Text(
               _count > 0 ? '$_count' : 'Helpful',
               style: TextStyle(
-                color: _isLiked ? Colors.blue : Colors.grey,
+                color: _isLiked ? Colors.blue : Colors.grey[600],
                 fontSize: 12,
                 fontWeight: FontWeight.bold
               ),

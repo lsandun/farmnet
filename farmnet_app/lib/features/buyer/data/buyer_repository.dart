@@ -92,7 +92,7 @@ class BuyerRepository {
     try {
       final formData = FormData.fromMap({
         'order_id': orderId,
-        'rating': rating,
+        'rating': rating.round(), // Ensure integer
         'comment': comment,
       });
 
