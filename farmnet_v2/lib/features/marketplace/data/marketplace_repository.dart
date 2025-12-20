@@ -1,0 +1,82 @@
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class MarketplaceRepository {
+  final SupabaseClient _supabase;
+
+  MarketplaceRepository(this._supabase);
+
+  Future<List<Map<String, dynamic>>> getProductTypes() async {
+    final response = await _supabase
+        .from('product_types')
+        .select()
+        .order('name', ascending: true);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<void> addListing({
+    required String title,
+    required String description,
+    required double pricePerKg,
+    required double availableQty,
+    required double minOrderQty,
+    required String category,
+    required List<XFile> images,
+    required DateTime expiryDate,
+    required DateTime harvestDate,
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    List<String> imageUrls = [];
+
+    // 1. පින්තූර Upload කිරීම
+    for (var image in images) {
+      final bytes = await image.readAsBytes();
+      final fileExt = image.path.split('.').last;
+      final fileName = '${user.id}/${DateTime.now().millisecondsSinceEpoch}_${images.indexOf(image)}.$fileExt';
+      
+      await _supabase.storage.from('listing_images').uploadBinary(
+        fileName,
+        bytes,
+        fileOptions: const FileOptions(contentType: 'image/jpeg'),
+      );
+
+      final imageUrl = _supabase.storage.from('listing_images').getPublicUrl(fileName);
+      imageUrls.add(imageUrl);
+    }
+
+    // 2. දත්ත ඇතුලත් කිරීම (Column Names 100% ක් නිවැරදි කර ඇත)
+    await _supabase.from('listings').insert({
+      'farmer_id': user.id,
+      'title': title,
+      'description': description,
+      'price_per_kg': pricePerKg,          // ✅ නිවැරදි නම
+      'available_qty_kg': availableQty,    // ✅ නිවැරදි නම
+      'min_order_qty_kg': minOrderQty,     // ✅ නිවැරදි නම
+      'category': category,
+      'image_urls': imageUrls,
+      'harvest_date': harvestDate.toIso8601String(),
+      'expiry_date': expiryDate.toIso8601String(),
+    });
+  }
+
+  Future<List<Map<String, dynamic>>> getMyListings() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return [];
+
+    final response = await _supabase
+        .from('listings')
+        .select()
+        .eq('farmer_id', user.id)
+        .order('created_at', ascending: false);
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
+}
+
+final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) {
+  return MarketplaceRepository(Supabase.instance.client);
+});
