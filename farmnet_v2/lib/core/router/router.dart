@@ -10,6 +10,7 @@ import '../../features/dashboard/presentation/screens/buyer_dashboard_screen.dar
 import '../../features/dashboard/presentation/screens/transporter_dashboard_screen.dart';
 import '../../features/marketplace/presentation/screens/add_listing_screen.dart';
 import '../../features/marketplace/presentation/screens/product_details_screen.dart';
+import '../../features/profile/presentation/screens/profile_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final authRepository = ref.watch(authRepositoryProvider);
@@ -72,6 +73,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           final listing = state.extra as Map<String, dynamic>;
           return ProductDetailsScreen(listing: listing);
         },
+      ),
+      GoRoute(
+        path: '/profile',
+        builder: (context, state) => const ProfileScreen(),
       ),
     ],
   );

@@ -1,0 +1,109 @@
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class ProfileRepository {
+  final SupabaseClient _supabase;
+
+  ProfileRepository(this._supabase);
+
+  // 1. Get Profile Data
+  Future<Map<String, dynamic>?> getProfile() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+
+    try {
+      final data = await _supabase
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .single();
+      return data;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 2. Update Profile & Upload Avatar
+  Future<void> updateProfile({
+    File? imageFile,
+    String? fullName,
+    String? phone,
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    String? avatarUrl;
+
+    // Upload Image if provided
+    if (imageFile != null) {
+      final fileExt = imageFile.path.split('.').last;
+      final fileName = '${user.id}/avatar_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+      
+      await _supabase.storage.from('avatars').upload(
+        fileName,
+        imageFile,
+        fileOptions: const FileOptions(upsert: true),
+      );
+      
+      avatarUrl = _supabase.storage.from('avatars').getPublicUrl(fileName);
+    }
+
+    // Prep Update Data
+    final updates = {
+      'id': user.id,
+      'updated_at': DateTime.now().toIso8601String(),
+    };
+    
+    if (fullName != null) updates['full_name'] = fullName;
+    if (phone != null) updates['phone_number'] = phone;
+    if (avatarUrl != null) updates['avatar_url'] = avatarUrl;
+    
+    // Upsert Profile
+    await _supabase.from('profiles').upsert(updates);
+  }
+
+  // 3. Get Addresses
+  Future<List<Map<String, dynamic>>> getAddresses() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return [];
+
+    final response = await _supabase
+        .from('user_addresses')
+        .select()
+        .eq('user_id', user.id)
+        .order('created_at', ascending: false);
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  // 4. Add New Address
+  Future<void> addAddress({
+    required String label,
+    required String addressLine,
+    required String city,
+    String? district,
+    String? contactNumber,
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    await _supabase.from('user_addresses').insert({
+      'user_id': user.id,
+      'label': label,
+      'address_line': addressLine,
+      'city': city,
+      'district': district,
+      'contact_number': contactNumber,
+    });
+  }
+
+  // 5. Delete Address
+  Future<void> deleteAddress(int id) async {
+    await _supabase.from('user_addresses').delete().eq('id', id);
+  }
+}
+
+final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
+  return ProfileRepository(Supabase.instance.client);
+});
