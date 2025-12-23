@@ -63,12 +63,16 @@ class MarketplaceRepository {
     });
   }
 
-  // 4. Get All Listings (Buyer)
-  Future<List<Map<String, dynamic>>> getAllListings({String? category}) async {
+  // 4. Get All Listings (Buyer) with Search
+  Future<List<Map<String, dynamic>>> getAllListings({String? category, String? searchQuery}) async {
     var query = _supabase.from('listings').select();
 
     if (category != null && category != 'All') {
       query = query.eq('category', category);
+    }
+
+    if (searchQuery != null && searchQuery.isNotEmpty) {
+      query = query.ilike('title', '%$searchQuery%');
     }
     
     final response = await query.order('created_at', ascending: false);
@@ -86,6 +90,33 @@ class MarketplaceRepository {
         .order('created_at', ascending: false);
     
     return List<Map<String, dynamic>>.from(response);
+  }
+
+  Future<void> placeOrder({
+    required int listingId,
+    required String farmerId,
+    required double quantityKg,
+    required double totalPrice,
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    await _supabase.rpc('place_order', params: {
+      'p_listing_id': listingId,
+      'p_buyer_id': user.id,
+      'p_farmer_id': farmerId,
+      'p_qty': quantityKg,
+      'p_total_price': totalPrice,
+    });
+  }
+
+  Future<Map<String, dynamic>> getListing(int id) async {
+    final response = await _supabase
+        .from('listings')
+        .select()
+        .eq('id', id)
+        .single();
+    return response;
   }
 }
 

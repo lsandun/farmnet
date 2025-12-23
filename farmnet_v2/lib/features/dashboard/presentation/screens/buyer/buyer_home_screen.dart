@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farmnet_v2/features/marketplace/data/marketplace_repository.dart';
+import 'package:go_router/go_router.dart';
 
 class BuyerHomeScreen extends ConsumerStatefulWidget {
   const BuyerHomeScreen({super.key});
@@ -10,6 +11,7 @@ class BuyerHomeScreen extends ConsumerStatefulWidget {
 }
 
 class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
+  String _searchQuery = '';
   String _selectedCategory = 'All';
   final List<String> _categories = ['All', 'Vegetable', 'Fruit', 'Grains', 'Spices'];
 
@@ -19,16 +21,41 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
       appBar: AppBar(
         title: const Text('Marketplace'),
         bottom: PreferredSize(
-          preferredSize: const Size.fromHeight(60),
-          child: SizedBox(
-            height: 50,
-            child: ListView.builder(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: _categories.length,
-              itemBuilder: (context, index) {
-                final category = _categories[index];
-                final isSelected = _selectedCategory == category;
+          preferredSize: const Size.fromHeight(110), // Increased Height
+          child: Column(
+            children: [
+              // Search Bar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search items (e.g. Carrot)',
+                    prefixIcon: const Icon(Icons.search),
+                    filled: true,
+                    fillColor: Colors.white,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(30),
+                      borderSide: BorderSide.none,
+                    ),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 20),
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
+                ),
+              ),
+              // Filter Chips
+              SizedBox(
+                height: 50,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  itemCount: _categories.length,
+                  itemBuilder: (context, index) {
+                    final category = _categories[index];
+                    final isSelected = _selectedCategory == category;
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
@@ -54,14 +81,20 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                     ),
                   ),
                 );
-              },
-            ),
+                  },
+                ),
+              ),
+            ],
           ),
         ),
       ),
       body: FutureBuilder<List<Map<String, dynamic>>>(
-        future: ref.read(marketplaceRepositoryProvider).getAllListings(category: _selectedCategory),
+        future: ref.read(marketplaceRepositoryProvider).getAllListings(
+          category: _selectedCategory, 
+          searchQuery: _searchQuery // Pass Search Query
+        ),
         builder: (context, snapshot) {
+          // ... rest of the code
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -91,8 +124,12 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                   ? imageUrls[0] 
                   : null;
 
-              return Card(
-                elevation: 4,
+              return GestureDetector(
+                onTap: () {
+                  context.push('/product-details', extra: item);
+                },
+                child: Card(
+                  elevation: 4,
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -145,7 +182,8 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                     ),
                   ],
                 ),
-              );
+              ),
+            );
             },
           );
         },
