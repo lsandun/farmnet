@@ -60,8 +60,8 @@ class _FarmerListingsTabState extends ConsumerState<FarmerListingsTab> {
                         )
                       : const Icon(Icons.image),
                   title: Text(item['title'] ?? 'Untitled', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${item['available_qty']}kg available'),
-                  trailing: Text('LKR ${item['price_per_unit']}/kg', 
+                  subtitle: Text('${item['available_qty_kg']} kg available'),
+                  trailing: Text('LKR ${item['price_per_kg']}/kg', 
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                   ),
                 ),

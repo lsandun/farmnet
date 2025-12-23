@@ -63,6 +63,18 @@ class MarketplaceRepository {
     });
   }
 
+  // 4. Get All Listings (Buyer)
+  Future<List<Map<String, dynamic>>> getAllListings({String? category}) async {
+    var query = _supabase.from('listings').select();
+
+    if (category != null && category != 'All') {
+      query = query.eq('category', category);
+    }
+    
+    final response = await query.order('created_at', ascending: false);
+    return List<Map<String, dynamic>>.from(response);
+  }
+
   Future<List<Map<String, dynamic>>> getMyListings() async {
     final user = _supabase.auth.currentUser;
     if (user == null) return [];
