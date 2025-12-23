@@ -158,18 +158,18 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                         children: [
                           Text(
                             item['title'] ?? 'Untitled', 
-                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
                           Text(
                             'LKR ${item['price_per_kg']}/kg',
-                            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold),
+                            style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                           Text(
                             '${item['available_qty_kg']} kg left',
-                            style: const TextStyle(fontSize: 12, color: Colors.grey),
+                            style: const TextStyle(fontSize: 11, color: Colors.grey),
                           ),
                           const SizedBox(height: 4),
                           if (item['harvest_date'] != null)

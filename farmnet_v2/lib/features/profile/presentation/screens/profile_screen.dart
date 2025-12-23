@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:farmnet_v2/features/profile/data/profile_repository.dart';
+import 'crop_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -56,23 +57,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
-      final croppedFile = await ImageCropper().cropImage(
-        sourcePath: pickedFile.path,
-        uiSettings: [
-            AndroidUiSettings(
-                toolbarTitle: 'Crop Image',
-                toolbarColor: Colors.deepOrange,
-                toolbarWidgetColor: Colors.white,
-                initAspectRatio: CropAspectRatioPreset.original,
-                lockAspectRatio: false),
-            IOSUiSettings(
-                title: 'Crop Image',
-            ),
-        ],
+      // Use the custom CropScreen for ALL platforms (Mobile & Desktop)
+      final croppedFile = await Navigator.push<File>(
+        context,
+        MaterialPageRoute(
+          builder: (context) => CropScreen(imageFile: File(pickedFile.path)),
+        ),
       );
-      
+
       if (croppedFile != null) {
-        setState(() => _imageFile = File(croppedFile.path));
+        setState(() => _imageFile = croppedFile);
         _updateProfile(updateImage: true);
       }
     }
