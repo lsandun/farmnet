@@ -36,42 +36,110 @@ class TransportRepository {
     return jobs;
   }
 
-  // --- Transporter Profile ---
+  // --- Vehicle & Stats ---
 
+  // Fetch all vehicle types (for dropdowns)
+  Future<List<Map<String, dynamic>>> getVehicleTypes() async {
+    final response = await _supabase.from('vehicle_types').select().order('base_fee');
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  // Get Transporter Load Stats
+  // Returns: {currentLoad: double, maxCapacity: double, vehicleName: String, vehicleType: Map}
+  Future<Map<String, dynamic>> getTransporterStats() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return {'currentLoad': 0.0, 'maxCapacity': 0.0, 'vehicleName': 'None'};
+
+    // 1. Get Profile with Vehicle Type
+    final profile = await _supabase
+        .from('transporters')
+        .select('*, vehicle_types(*)')
+        .eq('id', user.id)
+        .maybeSingle();
+
+    if (profile == null) return {'currentLoad': 0.0, 'maxCapacity': 0.0, 'vehicleName': 'None'};
+
+    final vehicle = profile['vehicle_types'] ?? {};
+    final maxCap = (vehicle['max_capacity_kg'] as num?)?.toDouble() ?? 0.0;
+    final vName = vehicle['name'] ?? 'Unknown';
+
+    // 2. Calculate Current Load (Sum of active deliveries)
+    final activeJobs = await _supabase
+        .from('orders')
+        .select('quantity_kg')
+        .eq('transporter_id', user.id)
+        .neq('delivery_status', 'delivered'); // Only active jobs
+
+    double currentLoad = 0.0;
+    for (var job in activeJobs) {
+      currentLoad += (job['quantity_kg'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    return {
+      'currentLoad': currentLoad,
+      'maxCapacity': maxCap,
+      'vehicleName': vName,
+      'vehicleType': vehicle, // Store full object for fee calc
+    };
+  }
+
+  // Calculate Fee
+  double calculateFee(double weightKg, Map<String, dynamic> vehicleType) {
+    final base = (vehicleType['base_fee'] as num?)?.toDouble() ?? 0.0;
+    final perKg = (vehicleType['price_per_kg'] as num?)?.toDouble() ?? 0.0;
+    return base + (weightKg * perKg);
+  }
+
+  // 3. Accept Job (Updated with Fee)
+  Future<void> acceptJob(int orderId, double fee) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    await _supabase
+        .from('orders')
+        .update({
+          'transporter_id': user.id,
+          'delivery_status': 'in_transit',
+          'transport_fee': fee,
+        })
+        .eq('id', orderId);
+  }
+
+  // 4. Complete Job (Mark as Delivered)
+  Future<void> completeJob(int orderId) async {
+    await _supabase
+        .from('orders')
+        .update({
+          'delivery_status': 'delivered',
+          'status': 'completed',
+          'updated_at': DateTime.now().toIso8601String(), 
+        })
+        .eq('id', orderId);
+  }
+
+  // --- Profile Updates (Existing) ---
   Future<Map<String, dynamic>?> getTransporterProfile() async {
     final user = _supabase.auth.currentUser;
     if (user == null) return null;
-
-    try {
-      final response = await _supabase
-          .from('transporters')
-          .select()
-          .eq('id', user.id)
-          .single();
-      return response;
-    } catch (e) {
-      return null; // Profile might not exist yet
-    }
+    return await _supabase.from('transporters').select('*, vehicle_types(*)').eq('id', user.id).maybeSingle();
   }
 
   Future<void> updateTransporterProfile({
     List<String>? preferredDistricts,
-    String? vehicleType,
+    int? vehicleTypeId,
     String? vehicleNumber,
-    double? maxCapacity,
   }) async {
     final user = _supabase.auth.currentUser;
     if (user == null) return;
 
     final updates = <String, dynamic>{
-      'id': user.id, // For upsert
+      'id': user.id,
       'updated_at': DateTime.now().toIso8601String(),
     };
 
     if (preferredDistricts != null) updates['preferred_districts'] = preferredDistricts;
-    if (vehicleType != null) updates['vehicle_type'] = vehicleType;
+    if (vehicleTypeId != null) updates['vehicle_type_id'] = vehicleTypeId;
     if (vehicleNumber != null) updates['vehicle_number'] = vehicleNumber;
-    if (maxCapacity != null) updates['max_capacity_kg'] = maxCapacity;
 
     await _supabase.from('transporters').upsert(updates);
   }
@@ -89,31 +157,6 @@ class TransportRepository {
         .order('created_at', ascending: false);
     
     return List<Map<String, dynamic>>.from(response);
-  }
-
-  // 3. Accept Job
-  Future<void> acceptJob(int orderId) async {
-    final user = _supabase.auth.currentUser;
-    if (user == null) throw Exception('User not logged in');
-
-    await _supabase
-        .from('orders')
-        .update({
-          'transporter_id': user.id,
-          'delivery_status': 'in_transit'
-        })
-        .eq('id', orderId);
-  }
-
-  // 4. Mark as Delivered
-  Future<void> markAsDelivered(int orderId) async {
-    await _supabase
-        .from('orders')
-        .update({
-          'delivery_status': 'delivered',
-          'status': 'completed'
-        })
-        .eq('id', orderId);
   }
 }
 

@@ -11,12 +11,18 @@ class TransporterJobsTab extends ConsumerStatefulWidget {
 }
 
 class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
+  // Data
   List<Map<String, dynamic>> _availableJobs = [];
   bool _isLoading = true;
-  List<String> _preferredDistricts = []; // Loaded from profile
-  List<String> _selectedFilterDistricts = []; // For local filtering
+  List<String> _preferredDistricts = []; 
+  List<String> _selectedFilterDistricts = []; 
+  
+  // Stats for Load Meter
+  double _currentLoad = 0.0;
+  double _maxCapacity = 0.0;
+  String _vehicleName = 'Unknown';
+  Map<String, dynamic> _vehicleType = {};
 
-  // Sri Lanka Districts
   final List<String> _allDistricts = [
     'Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 
     'Hambantota', 'Jaffna', 'Kalutara', 'Kandy', 'Kegalle', 'Kilinochchi', 'Kurunegala', 
@@ -35,33 +41,36 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
 
   Future<void> _initData() async {
     setState(() => _isLoading = true);
-    
-    // 1. Fetch Profile for defaults
+    await _refreshAll();
+  }
+
+  Future<void> _refreshAll() async {
+    // 1. Fetch Profile/Filters
     final profile = await ref.read(transportRepositoryProvider).getTransporterProfile();
     if(profile != null && profile['preferred_districts'] != null) {
-      _preferredDistricts = List<String>.from(profile['preferred_districts']);
-      _selectedFilterDistricts = List<String>.from(_preferredDistricts);
+      if(_preferredDistricts.isEmpty) { // Only set initial defaults from profile
+        _preferredDistricts = List<String>.from(profile['preferred_districts']);
+        _selectedFilterDistricts = List<String>.from(_preferredDistricts);
+      }
     }
     
     // 2. Fetch Jobs
-    await _fetchJobs();
-  }
+    final available = await ref.read(transportRepositoryProvider).getAvailableJobs(
+      filterDistricts: _selectedFilterDistricts.isEmpty ? null : _selectedFilterDistricts
+    );
 
-  Future<void> _fetchJobs() async {
-    try {
-      final available = await ref.read(transportRepositoryProvider).getAvailableJobs(
-        filterDistricts: _selectedFilterDistricts.isEmpty ? null : _selectedFilterDistricts
-      );
-      if(mounted) {
-        setState(() {
-          _availableJobs = available;
-          _isLoading = false;
-        });
-      }
-    } catch (e) {
-      if(mounted) {
-        setState(() => _isLoading = false);
-      }
+    // 3. Fetch Loading Stats
+    final stats = await ref.read(transportRepositoryProvider).getTransporterStats();
+
+    if(mounted) {
+      setState(() {
+        _availableJobs = available;
+        _currentLoad = (stats['currentLoad'] as num).toDouble();
+        _maxCapacity = (stats['maxCapacity'] as num).toDouble();
+        _vehicleName = stats['vehicleName'] ?? 'Unknown';
+        _vehicleType = stats['vehicleType'] ?? {};
+        _isLoading = false;
+      });
     }
   }
 
@@ -78,20 +87,12 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
             value: 'accepted',
           ),
           callback: (payload, [ref]) {
-             // New accepted order!
-             // Check if it matches our preference (Needs details that might not be in payload, payload is raw row)
-             // Payload only has new row. Join info is missing.
-             // We can check if we should refresh.
-             
-             // Simple Logic: Refresh list.
-             _fetchJobs();
-             
-             // Show notification if it's an INSERT or UPDATE to accepted
+             _refreshAll();
              if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: const Text('New Job Available! 🚛'),
-                    action: SnackBarAction(label: 'Refresh', onPressed: _fetchJobs),
+                    action: SnackBarAction(label: 'Refresh', onPressed: _refreshAll),
                   ),
                 );
              }
@@ -101,9 +102,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
   }
 
   Future<void> _showFilterDialog() async {
-    // Temp selection
     final List<String> tempSelected = List.from(_selectedFilterDistricts);
-
     await showDialog(
       context: context,
       builder: (context) {
@@ -133,26 +132,19 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
               ),
               actions: [
                 TextButton(
-                  onPressed: () => Navigator.pop(context), // Cancel
+                  onPressed: () => Navigator.pop(context), 
                   child: const Text('Cancel'),
                 ),
                 ElevatedButton(
                   onPressed: () async {
-                    // Update State
                     this.setState(() {
                       _selectedFilterDistricts = tempSelected;
-                      _preferredDistricts = tempSelected; // Also update preference
                     });
-                    
                     Navigator.pop(context);
-                    
-                    // Save to Profile (Fire & Forget)
                     ref.read(transportRepositoryProvider).updateTransporterProfile(
                       preferredDistricts: tempSelected
                     );
-                    
-                    // Refresh Jobs
-                    _fetchJobs();
+                    _refreshAll();
                   },
                   child: const Text('Apply & Save'),
                 ),
@@ -162,16 +154,15 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
         );
       },
     );
-    
   }
 
-  Future<void> _acceptJob(int id) async {
+  Future<void> _acceptJob(int id, double fee) async {
     try {
        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Accepting Job...')));
-       await ref.read(transportRepositoryProvider).acceptJob(id);
-       _fetchJobs(); 
+       await ref.read(transportRepositoryProvider).acceptJob(id, fee);
+       _refreshAll(); // Refresh to update load meter and remove job
        if(mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Job Accepted! Check "My Deliveries" tab.')));
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Job Accepted! Check "My Deliveries".')));
        }
     } catch (e) {
        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
@@ -188,11 +179,47 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
     
+    // Calculate progress for meter
+    final double loadProgress = (_maxCapacity > 0) ? (_currentLoad / _maxCapacity) : 0.0;
+    final Color progressColor = loadProgress > 0.8 ? Colors.red : (loadProgress > 0.5 ? Colors.orange : Colors.green);
+
     return Column(
       children: [
+        // Load Meter Section
+        Container(
+          padding: const EdgeInsets.all(16),
+          color: Colors.blueGrey.shade50,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                   Row(
+                     children: [
+                       Icon(Icons.directions_car, color: Colors.blueGrey.shade700),
+                       const SizedBox(width: 8),
+                       Text('$_vehicleName Load', style: const TextStyle(fontWeight: FontWeight.bold)),
+                     ],
+                   ),
+                   Text('${_currentLoad}kg / ${_maxCapacity}kg', style: const TextStyle(fontWeight: FontWeight.bold)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              LinearProgressIndicator(
+                value: loadProgress.clamp(0.0, 1.0),
+                backgroundColor: Colors.grey.shade300,
+                color: progressColor,
+                minHeight: 10,
+                borderRadius: BorderRadius.circular(5),
+              ),
+            ],
+          ),
+        ),
+
         // Filter Header
         Padding(
-          padding: const EdgeInsets.all(8.0),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -223,8 +250,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                   children: [
                     Icon(Icons.search_off, size: 64, color: Colors.grey),
                     SizedBox(height: 16),
-                    Text('No available jobs in selected districts.'),
-                    Text('Try changing your filters.', style: TextStyle(color: Colors.grey)),
+                    Text('No available jobs.'),
                   ],
                 ),
               )
@@ -235,11 +261,19 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                   final job = _availableJobs[index];
                   final listing = job['listings'] ?? {};
                   final address = job['user_addresses'] ?? {};
-                  final qty = job['quantity_kg'];
+                  final qty = (job['quantity_kg'] as num?)?.toDouble() ?? 0.0;
                   
                   final route = 'Farmer Location ➔ ${address['city'] ?? 'Buyer Location'}';
-                  final earnings = 'Rs. ${(qty * 15).toStringAsFixed(0)}';
                   
+                  // Calculate Dynamic Fee
+                  double fee = 0.0;
+                  if (_vehicleType.isNotEmpty) {
+                     fee = ref.read(transportRepositoryProvider).calculateFee(qty, _vehicleType);
+                  }
+                  
+                  // Validation
+                  final bool hasSpace = (_currentLoad + qty) <= _maxCapacity;
+
                   return Card(
                     margin: const EdgeInsets.only(bottom: 16),
                     elevation: 2,
@@ -250,15 +284,19 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.location_on, color: Colors.red, size: 16),
-                              const SizedBox(width: 4),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(4)),
+                                child: Text('Weight: ${qty}kg', style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold)),
+                              ),
+                              const Spacer(),
                               Text(address['district'] ?? 'Unknown District', style: const TextStyle(color: Colors.grey, fontSize: 12)),
                             ],
                           ),
                           const SizedBox(height: 8),
                           Row(
                             children: [
-                              const Icon(Icons.local_shipping, color: Colors.blue),
+                              const Icon(Icons.location_on, color: Colors.blue, size: 16),
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
@@ -270,20 +308,29 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text('Goods: ${listing['title'] ?? 'Unknown'} - $qty kg'),
+                          Text('Goods: ${listing['title'] ?? 'Unknown'}'),
                           const SizedBox(height: 4),
-                          Text('Estimated Earnings: $earnings', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold)),
                           
+                          // Dynamic Fee Display
+                          if (_vehicleType.isNotEmpty)
+                             Text('Est. Earning: Rs. ${fee.toStringAsFixed(0)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold))
+                          else
+                             const Text('Set up Profile to see Earnings', style: TextStyle(color: Colors.orange, fontStyle: FontStyle.italic)),
+
                           const SizedBox(height: 16),
                           SizedBox(
                             width: double.infinity,
                             child: ElevatedButton(
-                              onPressed: () => _acceptJob(job['id']),
+                              onPressed: hasSpace && _vehicleType.isNotEmpty
+                                  ? () => _acceptJob(job['id'], fee)
+                                  : null,
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.green,
                                 foregroundColor: Colors.white,
                               ),
-                              child: const Text('Accept Job'),
+                              child: Text(
+                                _vehicleType.isEmpty ? 'Update Profile First' : (hasSpace ? 'Accept Job' : 'Not Enough Space!'),
+                              ),
                             ),
                           ),
                         ],

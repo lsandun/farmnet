@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:farmnet_v2/features/profile/data/profile_repository.dart';
+import 'package:farmnet_v2/features/profile/data/profile_provider.dart';
 import 'crop_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -25,11 +26,83 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   List<Map<String, dynamic>> _addresses = [];
   bool _isLoadingAddresses = false;
 
+  // Vehicle State
+  List<Map<String, dynamic>> _vehicleTypes = [];
+  int? _selectedVehicleId;
+  bool _isLoadingVehicles = false;
+
   @override
   void initState() {
     super.initState();
     _fetchProfile();
     _fetchAddresses();
+    _fetchVehicleData(); // Fetch vehicles
+  }
+
+  Future<void> _fetchVehicleData() async {
+    setState(() => _isLoadingVehicles = true);
+    try {
+      final types = await ref.read(profileRepositoryProvider).getVehicleTypes();
+      final currentId = await ref.read(profileRepositoryProvider).getTransporterVehicleId();
+      
+      if (mounted) {
+        setState(() {
+          _vehicleTypes = types;
+          _selectedVehicleId = currentId;
+          _isLoadingVehicles = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoadingVehicles = false);
+    }
+  }
+
+  Future<void> _updateTransporterVehicle(int? newId) async {
+    if (newId == null) return;
+    try {
+      await ref.read(profileRepositoryProvider).updateTransporterVehicle(newId);
+      setState(() => _selectedVehicleId = newId);
+      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vehicle Updated!')));
+    } catch (e) {
+       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
+
+  Widget _buildVehicleDropdown() {
+    if (_isLoadingVehicles) return const Center(child: CircularProgressIndicator());
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<int>(
+          value: _selectedVehicleId,
+          decoration: const InputDecoration(
+            labelText: 'Select Your Vehicle Type',
+            border: OutlineInputBorder(),
+          ),
+          items: _vehicleTypes.map((v) {
+             final name = v['name'];
+             final capacity = v['max_capacity_kg'];
+             final base = v['base_fee'];
+             final rate = v['price_per_kg'];
+             return DropdownMenuItem<int>(
+               value: v['id'],
+               child: Text('$name ($capacity kg)'),
+             );
+          }).toList(),
+          onChanged: _updateTransporterVehicle,
+        ),
+        if (_selectedVehicleId != null) ...[
+           const SizedBox(height: 8),
+           Builder(builder: (context) {
+             final v = _vehicleTypes.firstWhere((e) => e['id'] == _selectedVehicleId, orElse: () => {});
+             if (v.isEmpty) return const SizedBox.shrink();
+             return Text('Base Fee: Rs. ${v["base_fee"]} | Rate: Rs. ${v["price_per_kg"]}/kg', 
+                 style: const TextStyle(color: Colors.grey, fontSize: 13));
+           })
+        ]
+      ],
+    );
   }
 
   Future<void> _fetchProfile() async {
@@ -254,7 +327,31 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   child: const Text('Save Details'),
                 ),
               ),
+
               const Divider(height: 40),
+
+              // 2.5 Transporter Details (If User is Transporter)
+              Consumer(builder: (context, ref, _) {
+                  final profileAsync = ref.watch(profileProvider);
+                  return profileAsync.when(
+                    data: (profile) {
+                      final role = profile?['role'] ?? 'farmer'; // Default farmer
+                      if (role != 'transporter') return const SizedBox.shrink();
+
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                           const Text('Transport Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                           const SizedBox(height: 10),
+                           _buildVehicleDropdown(), // Defined below
+                           const Divider(height: 40),
+                        ],
+                      );
+                    },
+                    loading: () => const SizedBox.shrink(),
+                    error: (_, __) => const SizedBox.shrink(),
+                  );
+              }),
 
               // 3. Address Book
               Row(

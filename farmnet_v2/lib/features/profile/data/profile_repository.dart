@@ -105,6 +105,44 @@ class ProfileRepository {
       'deleted_at': DateTime.now().toIso8601String(),
     }).eq('id', id);
   }
+
+  // --- Transporter Vehicle Management ---
+
+  // 6. Get Vehicle Types
+  Future<List<Map<String, dynamic>>> getVehicleTypes() async {
+    final response = await _supabase.from('vehicle_types').select().order('base_fee');
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  // 7. Get Current Transporter Vehicle
+  Future<int?> getTransporterVehicleId() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+    
+    try {
+      final response = await _supabase
+          .from('transporters')
+          .select('vehicle_type_id')
+          .eq('id', user.id)
+          .maybeSingle();
+          
+      return response?['vehicle_type_id'] as int?;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 8. Update Transporter Vehicle
+  Future<void> updateTransporterVehicle(int vehicleTypeId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    await _supabase.from('transporters').upsert({
+      'id': user.id,
+      'vehicle_type_id': vehicleTypeId,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
+  }
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {
