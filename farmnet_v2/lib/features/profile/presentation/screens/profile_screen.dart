@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:farmnet_v2/features/profile/data/profile_repository.dart';
 import 'package:farmnet_v2/features/profile/data/profile_provider.dart';
+import 'package:farmnet_v2/features/settings/data/settings_repository.dart';
 import 'crop_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -372,6 +373,63 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
+  void _showTermsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Terms & Conditions'),
+          content: FutureBuilder<List<String>>(
+            future: Future.wait([
+              ref.read(settingsRepositoryProvider).getSetting('terms_text'),
+              ref.read(settingsRepositoryProvider).getSetting('support_phone'),
+            ]),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return const SizedBox(
+                  height: 100,
+                  child: Center(child: CircularProgressIndicator()),
+                );
+              }
+              final terms = snapshot.data?[0] ?? 'Could not load terms.';
+              final phone = snapshot.data?[1] ?? 'N/A';
+
+              return Container(
+                constraints: const BoxConstraints(maxHeight: 400),
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(terms, style: const TextStyle(fontSize: 14)),
+                      const SizedBox(height: 20),
+                      const Divider(),
+                      const SizedBox(height: 10),
+                      const Text('Contact Support:', style: TextStyle(fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          const Icon(Icons.phone, size: 16, color: Colors.blue),
+                          const SizedBox(width: 8),
+                          Text(phone, style: const TextStyle(fontSize: 16, color: Colors.blue, fontWeight: FontWeight.bold)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close', style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+          ],
+        );
+      }
+    );
+  }
+
   // --- UI Components ---
 
   Widget _buildSectionHeader(String title) {
@@ -599,15 +657,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   _buildListTile(
                     icon: Icons.description_outlined,
                     title: 'Terms & Conditions',
-                    onTap: () {},
+                    onTap: _showTermsDialog,
                   ),
                   const Divider(height: 1, indent: 56),
-                  _buildListTile(
-                    icon: Icons.info_outline,
-                    title: 'App Version',
-                    subtitle: 'v1.0.0',
-                    onTap: () {},
-                    showArrow: false,
+                  FutureBuilder<String>(
+                    future: ref.read(settingsRepositoryProvider).getSetting('app_version'),
+                    builder: (context, snapshot) {
+                      return _buildListTile(
+                        icon: Icons.info_outline,
+                        title: 'App Version',
+                        subtitle: snapshot.hasData ? '${snapshot.data} (Latest)' : 'Loading...',
+                        onTap: () {},
+                        showArrow: false,
+                      );
+                    },
                   ),
                 ],
               ),
