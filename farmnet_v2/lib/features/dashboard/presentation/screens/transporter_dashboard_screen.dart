@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import '../../../../features/profile/data/profile_provider.dart';
 import 'transporter/transporter_jobs_tab.dart';
 import 'transporter/transporter_deliveries_tab.dart';
 import 'transporter/transporter_profile_tab.dart';
@@ -32,6 +34,34 @@ class _TransporterDashboardScreenState extends ConsumerState<TransporterDashboar
       appBar: AppBar(
         title: const Text('Transporter Dashboard'),
         centerTitle: true,
+        actions: [
+          Consumer(
+            builder: (context, ref, child) {
+              final profileAsync = ref.watch(profileProvider);
+              return profileAsync.when(
+                data: (profile) {
+                  final avatarUrl = profile?['avatar_url'];
+                  return Padding(
+                    padding: const EdgeInsets.only(right: 8.0),
+                    child: IconButton(
+                      icon: CircleAvatar(
+                        radius: 18,
+                        backgroundImage: avatarUrl != null ? NetworkImage(avatarUrl) : null,
+                        child: avatarUrl == null ? const Icon(Icons.person) : null,
+                      ),
+                      onPressed: () => context.push('/profile').then((_) => ref.refresh(profileProvider)),
+                    ),
+                  );
+                },
+                loading: () => const Padding(padding: EdgeInsets.only(right: 16.0), child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+                error: (err, stack) => IconButton(
+                  icon: const Icon(Icons.person),
+                  onPressed: () => context.push('/profile'),
+                ),
+              );
+            },
+          ),
+        ],
       ),
       body: _tabs[_selectedIndex],
       bottomNavigationBar: NavigationBar(

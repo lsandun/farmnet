@@ -119,6 +119,28 @@ class MarketplaceRepository {
         .single();
     return response;
   }
+
+  // 6. Get Incoming Orders (For Farmer)
+  Future<List<Map<String, dynamic>>> getIncomingOrders() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return [];
+
+    final response = await _supabase
+        .from('orders')
+        .select('*, profiles:buyer_id(*), listings:listing_id(*), user_addresses:delivery_address_id(*)')
+        .eq('farmer_id', user.id)
+        .order('created_at', ascending: false);
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
+
+  // 7. Update Order Status
+  Future<void> updateOrderStatus(int orderId, String newStatus) async {
+    await _supabase
+        .from('orders')
+        .update({'status': newStatus})
+        .eq('id', orderId);
+  }
 }
 
 final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) {
