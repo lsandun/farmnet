@@ -93,51 +93,100 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
+  // List of Sri Lankan Districts
+  final List<String> sriLankaDistricts = [
+    'Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 
+    'Hambantota', 'Jaffna', 'Kalutara', 'Kandy', 'Kegalle', 'Kilinochchi', 'Kurunegala', 
+    'Mannar', 'Matale', 'Matara', 'Monaragala', 'Mullaitivu', 'Nuwara Eliya', 
+    'Polonnaruwa', 'Puttalam', 'Ratnapura', 'Trincomalee', 'Vavuniya'
+  ];
+
   void _showAddAddressDialog() {
     final labelCtrl = TextEditingController();
     final addressCtrl = TextEditingController();
     final cityCtrl = TextEditingController();
-    final districtCtrl = TextEditingController();
+    // final districtCtrl = TextEditingController(); // Replaced by Dropdown
+    String? _selectedDistrict;
     final contactCtrl = TextEditingController();
+    final _formKey = GlobalKey<FormState>(); // Added form key for validation
 
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Add New Address'),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: labelCtrl, decoration: const InputDecoration(labelText: 'Label (e.g. Home)')),
-              TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Address')),
-              TextField(controller: cityCtrl, decoration: const InputDecoration(labelText: 'City')),
-              TextField(controller: districtCtrl, decoration: const InputDecoration(labelText: 'District (Optional)')),
-              TextField(controller: contactCtrl, decoration: const InputDecoration(labelText: 'Contact Number (Optional)')),
+      builder: (context) => StatefulBuilder( // Use StatefulBuilder for dropdown state
+        builder: (context, setState) {
+          return AlertDialog(
+            title: const Text('Add New Address'),
+            content: SingleChildScrollView(
+              child: Form( // Wrap in Form for validation
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextFormField(
+                      controller: labelCtrl, 
+                      decoration: const InputDecoration(labelText: 'Label (e.g. Home)'),
+                      validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                    ),
+                    TextFormField(
+                        controller: addressCtrl, 
+                        decoration: const InputDecoration(labelText: 'Address'),
+                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                    ),
+                    TextFormField(
+                        controller: cityCtrl, 
+                        decoration: const InputDecoration(labelText: 'City'),
+                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                    ),
+                    const SizedBox(height: 10),
+                    // Dropdown for District
+                    DropdownButtonFormField<String>(
+                      value: _selectedDistrict,
+                      decoration: const InputDecoration(labelText: 'District'),
+                      items: sriLankaDistricts.map((district) {
+                        return DropdownMenuItem(value: district, child: Text(district));
+                      }).toList(),
+                      onChanged: (val) {
+                        setState(() => _selectedDistrict = val);
+                      },
+                      validator: (val) => val == null || val.isEmpty ? 'Please select a district' : null,
+                    ),
+                    const SizedBox(height: 10),
+                    TextFormField(
+                        controller: contactCtrl, 
+                        decoration: const InputDecoration(labelText: 'Contact Number (Optional)'),
+                        keyboardType: TextInputType.phone,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+              ElevatedButton(
+                onPressed: () async {
+                  if (_formKey.currentState!.validate()) {
+                    Navigator.pop(context);
+                    // Access parent state to show loading (requires caution if parent invalid, but ok here)
+                    this.setState(() => _isLoadingAddresses = true);
+                    try {
+                      await ref.read(profileRepositoryProvider).addAddress(
+                        label: labelCtrl.text,
+                        addressLine: addressCtrl.text,
+                        city: cityCtrl.text,
+                        district: _selectedDistrict, // Use selected dropdown value
+                        contactNumber: contactCtrl.text.isEmpty ? null : contactCtrl.text,
+                      );
+                      _fetchAddresses();
+                    } catch(e) {
+                       // Ideally show error
+                    }
+                  }
+                },
+                child: const Text('Add'),
+              ),
             ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
-          ElevatedButton(
-            onPressed: () async {
-              if (labelCtrl.text.isEmpty || addressCtrl.text.isEmpty || cityCtrl.text.isEmpty) return;
-              
-              Navigator.pop(context);
-              setState(() => _isLoadingAddresses = true);
-              try {
-                await ref.read(profileRepositoryProvider).addAddress(
-                  label: labelCtrl.text,
-                  addressLine: addressCtrl.text,
-                  city: cityCtrl.text,
-                  district: districtCtrl.text.isEmpty ? null : districtCtrl.text,
-                  contactNumber: contactCtrl.text.isEmpty ? null : contactCtrl.text,
-                );
-                _fetchAddresses();
-              } catch(e) { /* Error handling */ }
-            },
-            child: const Text('Add'),
-          ),
-        ],
+          );
+        }
       ),
     );
   }

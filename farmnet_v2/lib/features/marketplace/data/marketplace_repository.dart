@@ -92,22 +92,23 @@ class MarketplaceRepository {
     return List<Map<String, dynamic>>.from(response);
   }
 
-  Future<void> placeOrder({
+  Future<int> placeOrder({
     required int listingId,
-    required String farmerId,
     required double quantityKg,
-    required double totalPrice,
+    required int addressId,
+    required String paymentMethod,
   }) async {
     final user = _supabase.auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
-    await _supabase.rpc('place_order', params: {
+    final orderId = await _supabase.rpc('place_order', params: {
       'p_listing_id': listingId,
-      'p_buyer_id': user.id,
-      'p_farmer_id': farmerId,
       'p_qty': quantityKg,
-      'p_total_price': totalPrice,
+      'p_address_id': addressId,
+      'p_payment_method': paymentMethod,
     });
+    
+    return orderId as int;
   }
 
   Future<Map<String, dynamic>> getListing(int id) async {

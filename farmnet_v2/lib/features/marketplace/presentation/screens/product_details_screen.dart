@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'dart:async';
 import '../../data/marketplace_repository.dart';
+import '../../../../features/profile/data/profile_repository.dart';
 
 class ProductDetailsScreen extends ConsumerStatefulWidget {
   final Map<String, dynamic> listing;
@@ -79,11 +80,16 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
     _timer?.cancel();
   }
   
-  void _showOrderModal(BuildContext context, double pricePerKg, double availableQty, double minOrderQty) {
+  void _showOrderModal(double pricePerKg, double availableQty, double minOrderQty) {
     final TextEditingController _qtyController = TextEditingController();
     final ValueNotifier<double> _totalPriceNotifier = ValueNotifier(0.0);
     final _formKey = GlobalKey<FormState>();
-
+    
+    // Address State
+    List<Map<String, dynamic>> _addresses = [];
+    int? _selectedAddressId;
+    bool _isLoadingAddresses = true;
+    
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -91,111 +97,208 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (modalContext) { 
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: MediaQuery.of(modalContext).viewInsets.bottom,
-            left: 16,
-            right: 16,
-            top: 16,
-          ),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Place Order',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: _qtyController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                    labelText: 'Quantity (kg)',
-                    border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.scale),
-                  ),
-                  validator: (value) {
-                    if (value == null || value.isEmpty) return 'Please enter quantity';
-                    final qty = double.tryParse(value);
-                    if (qty == null) return 'Invalid number';
-                    if (qty < minOrderQty) return 'Minimum order is $minOrderQty kg';
-                    if (qty > availableQty) return 'Only $availableQty kg available';
-                    return null;
-                  },
-                  onChanged: (value) {
-                    final qty = double.tryParse(value) ?? 0.0;
-                    _totalPriceNotifier.value = qty * pricePerKg;
-                  },
-                ),
-                const SizedBox(height: 16),
-                ValueListenableBuilder<double>(
-                  valueListenable: _totalPriceNotifier,
-                  builder: (context, total, child) {
-                    return Text(
-                      'Total Price: Rs. ${total.toStringAsFixed(2)}',
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
-                    );
-                  },
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 50,
-                  child: ElevatedButton(
-                    onPressed: () async {
-                      if (_formKey.currentState!.validate()) {
-                        final qty = double.parse(_qtyController.text);
-                        final totalPrice = _totalPriceNotifier.value;
-                        
-                        Navigator.pop(modalContext); 
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setModalState) {
+            
+            // Trigger fetch once if loading
+            if (_isLoadingAddresses) {
+               ref.read(profileRepositoryProvider).getAddresses().then((addrs) {
+                 // Check if the modal is still open and the widget is mounted
+                 if (context.mounted) {
+                   setModalState(() {
+                     _addresses = addrs;
+                     _isLoadingAddresses = false;
+                     // Auto-select default
+                     if (addrs.isNotEmpty) {
+                       final defaultAddr = addrs.firstWhere((a) => a['is_default'] == true, orElse: () => addrs.first);
+                       _selectedAddressId = defaultAddr['id'];
+                     }
+                   });
+                 }
+               });
+               _isLoadingAddresses = false; // Prevent multiple calls
+            }
 
-                        try {
-                           if (mounted) {
-                             ScaffoldMessenger.of(context).showSnackBar(
+            return Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(modalContext).viewInsets.bottom,
+                left: 16,
+                right: 16,
+                top: 16,
+              ),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Place Order',
+                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // 1. Quantity
+                    TextFormField(
+                      controller: _qtyController,
+                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                      decoration: const InputDecoration(
+                        labelText: 'Quantity (kg)',
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.scale),
+                      ),
+                      validator: (value) {
+                        if (value == null || value.isEmpty) return 'Please enter quantity';
+                        final qty = double.tryParse(value);
+                        if (qty == null) return 'Invalid number';
+                        if (qty < minOrderQty) return 'Minimum order is $minOrderQty kg';
+                        if (qty > availableQty) return 'Only $availableQty kg available';
+                        return null;
+                      },
+                      onChanged: (value) {
+                        final qty = double.tryParse(value) ?? 0.0;
+                        _totalPriceNotifier.value = qty * pricePerKg;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    
+                    // 2. Total Price
+                    ValueListenableBuilder<double>(
+                      valueListenable: _totalPriceNotifier,
+                      builder: (context, total, child) {
+                        return Text(
+                          'Total Price: Rs. ${total.toStringAsFixed(2)}',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+                        );
+                      },
+                    ),
+                    const SizedBox(height: 16),
+
+                    // 3. Address Selector
+                    const Text('Delivery Address:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    if (_addresses.isEmpty)
+                      if (_isLoadingAddresses)
+                         const Center(child: CircularProgressIndicator())
+                      else
+                        SizedBox(
+                          width: double.infinity,
+                          child: TextButton.icon(
+                            icon: const Icon(Icons.add_location_alt),
+                            label: const Text('Add Delivery Address'),
+                            onPressed: () {
+                              Navigator.pop(modalContext);
+                              this.context.push('/profile');
+                            },
+                          ),
+                        )
+                    else 
+                      DropdownButtonFormField<int>(
+                        value: _selectedAddressId,
+                        isExpanded: true,
+                        decoration: const InputDecoration(
+                          border: OutlineInputBorder(),
+                          prefixIcon: Icon(Icons.location_on),
+                        ),
+                        items: _addresses.map((addr) {
+                          return DropdownMenuItem<int>(
+                            value: addr['id'],
+                            child: Text(
+                              '${addr['label']} - ${addr['city']}', 
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          setModalState(() => _selectedAddressId = val);
+                        },
+                        validator: (value) => value == null ? 'Please select an address' : null,
+                      ),
+                    
+                    const SizedBox(height: 16),
+
+                    // 4. Payment Method
+                    const Text('Payment Method:', style: TextStyle(fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 8),
+                    DropdownButtonFormField<String>(
+                      value: 'Cash on Delivery',
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
+                        prefixIcon: Icon(Icons.payment),
+                      ),
+                      items: const [
+                        DropdownMenuItem(value: 'Cash on Delivery', child: Text('Cash on Delivery')),
+                        DropdownMenuItem(value: 'Bank Transfer (Coming Soon)', enabled: false, child: Text('Bank Transfer (Coming Soon)')),
+                      ], 
+                      onChanged: (val) {},
+                    ),
+
+                    const SizedBox(height: 24),
+                    
+                    // 5. Confirm Button
+                    SizedBox(
+                      width: double.infinity,
+                      height: 50,
+                      child: ElevatedButton(
+                        onPressed: () async {
+                           if (_formKey.currentState!.validate()) {
+                             if (_selectedAddressId == null) {
+                                ScaffoldMessenger.of(modalContext).showSnackBar(const SnackBar(content: Text('Please select a delivery address')));
+                                return;
+                             }
+
+                             final qty = double.parse(_qtyController.text);
+                             
+                             // 1. Close Modal FIRST
+                             Navigator.pop(modalContext); 
+
+                             // 2. Show Loading
+                             // Use 'this.context' safely
+                             if (!mounted) return;
+                             ScaffoldMessenger.of(this.context).showSnackBar(
                                const SnackBar(content: Text('Processing Order...')),
                              );
+
+                             try {
+                               // 3. Perform RPC
+                               await ref.read(marketplaceRepositoryProvider).placeOrder(
+                                 listingId: _listing['id'],
+                                 quantityKg: qty,
+                                 addressId: _selectedAddressId!,
+                                 paymentMethod: 'Cash on Delivery',
+                               );
+                               
+                               // 4. Update Stock
+                               await _refreshListing();
+
+                               // 5. Success Message
+                               if (!mounted) return;
+                               ScaffoldMessenger.of(this.context).showSnackBar(
+                                   const SnackBar(content: Text('Order Placed Successfully!')),
+                               );
+                               
+                             } catch (e) {
+                               // 6. Error Message
+                               if (!mounted) return;
+                               ScaffoldMessenger.of(this.context).showSnackBar(
+                                 SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
+                               );
+                             }
                            }
-
-                          await ref.read(marketplaceRepositoryProvider).placeOrder(
-                            listingId: _listing['id'],
-                            farmerId: _listing['farmer_id'],
-                            quantityKg: qty,
-                            totalPrice: totalPrice,
-                          );
-
-                          // REFRESH LISTING DATA TO UPDATE STOCK IN UI
-                          await _refreshListing();
-
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Order Placed Successfully! Stock Updated.')),
-                            );
-                            // Do not pop context here if you want them to see the updated stock
-                            // context.pop(); 
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-                            );
-                          }
-                        }
-                      }
-                    },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      foregroundColor: Colors.white,
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: const Text('Confirm Order', style: TextStyle(fontSize: 18)),
+                      ),
                     ),
-                    child: const Text('Confirm Order', style: TextStyle(fontSize: 18)),
-                  ),
+                    const SizedBox(height: 16),
+                  ],
                 ),
-                const SizedBox(height: 16),
-              ],
-            ),
-          ),
+              ),
+            );
+          }
         );
       },
     );
@@ -203,6 +306,10 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // ... (rest of build method) ...
+    // Note: I will only update the call site in this chunk if it falls within the range.
+    // The previous call to _showOrderModal was at the very end of build.
+    
     // Use the dynamic _listing state instead of widget.listing
     final listing = _listing; 
     
@@ -229,7 +336,8 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (imageUrls.isNotEmpty)
+                   // ... (omitting middle part to save tokens, assuming it hasn't changed meaningfully or I can just target the end)
+                   if (imageUrls.isNotEmpty)
                     GestureDetector(
                       onPanDown: (_) => _stopAutoScroll(),
                       onPanCancel: () => _startAutoScroll(),
@@ -254,7 +362,6 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
                                 );
                               },
                             ),
-                            // Dots Indicator
                             if (imageUrls.length > 1)
                               Positioned(
                                 bottom: 10,
@@ -358,7 +465,7 @@ class _ProductDetailsScreenState extends ConsumerState<ProductDetailsScreen> {
           width: double.infinity,
           height: 50,
           child: ElevatedButton(
-            onPressed: () => _showOrderModal(context, price, qty, minQty),
+            onPressed: () => _showOrderModal(price, qty, minQty), // Removed context param
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.green,
               foregroundColor: Colors.white,

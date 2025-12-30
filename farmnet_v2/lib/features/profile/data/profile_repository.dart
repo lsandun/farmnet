@@ -63,7 +63,7 @@ class ProfileRepository {
     await _supabase.from('profiles').upsert(updates);
   }
 
-  // 3. Get Addresses
+  // 3. Get Addresses (Filtered by soft delete)
   Future<List<Map<String, dynamic>>> getAddresses() async {
     final user = _supabase.auth.currentUser;
     if (user == null) return [];
@@ -72,6 +72,7 @@ class ProfileRepository {
         .from('user_addresses')
         .select()
         .eq('user_id', user.id)
+        .filter('deleted_at', 'is', null) // Filter out deleted addresses
         .order('created_at', ascending: false);
     
     return List<Map<String, dynamic>>.from(response);
@@ -98,9 +99,11 @@ class ProfileRepository {
     });
   }
 
-  // 5. Delete Address
+  // 5. Delete Address (Soft Delete)
   Future<void> deleteAddress(int id) async {
-    await _supabase.from('user_addresses').delete().eq('id', id);
+    await _supabase.from('user_addresses').update({
+      'deleted_at': DateTime.now().toIso8601String(),
+    }).eq('id', id);
   }
 }
 
