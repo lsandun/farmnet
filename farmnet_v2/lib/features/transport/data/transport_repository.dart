@@ -158,6 +158,41 @@ class TransportRepository {
     
     return List<Map<String, dynamic>>.from(response);
   }
+
+  // 5. Get Dashboard Stats (Earnings, Completed, Active)
+  Future<Map<String, dynamic>> getDashboardStats() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return {'earnings': 0.0, 'completed': 0, 'active': 0};
+
+    // Completed Jobs & Earnings
+    final completedResponse = await _supabase
+        .from('orders')
+        .select('transport_fee')
+        .eq('transporter_id', user.id)
+        .eq('delivery_status', 'delivered');
+        
+    double earnings = 0.0;
+    int completedCount = completedResponse.length;
+    
+    for (var job in completedResponse) {
+      earnings += (job['transport_fee'] as num?)?.toDouble() ?? 0.0;
+    }
+
+    // Active Jobs Count
+    final activeResponse = await _supabase
+        .from('orders')
+        .select('id') // just select id to count
+        .eq('transporter_id', user.id)
+        .neq('delivery_status', 'delivered');
+        
+    int activeCount = activeResponse.length;
+
+    return {
+      'earnings': earnings,
+      'completed': completedCount,
+      'active': activeCount,
+    };
+  }
 }
 
 final transportRepositoryProvider = Provider<TransportRepository>((ref) {

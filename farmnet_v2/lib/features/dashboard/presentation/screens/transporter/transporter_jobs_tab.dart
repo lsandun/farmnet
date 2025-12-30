@@ -32,6 +32,9 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
 
   late RealtimeChannel _orderSubscription;
 
+  // Stats for Dashboard
+  Map<String, dynamic> _stats = {'earnings': 0.0, 'completed': 0, 'active': 0};
+
   @override
   void initState() {
     super.initState();
@@ -62,6 +65,9 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
     // 3. Fetch Loading Stats
     final stats = await ref.read(transportRepositoryProvider).getTransporterStats();
 
+    // 4. Fetch Dashboard Stats (Earnings)
+    final dbStats = await ref.read(transportRepositoryProvider).getDashboardStats();
+
     if(mounted) {
       setState(() {
         _availableJobs = available;
@@ -69,9 +75,115 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
         _maxCapacity = (stats['maxCapacity'] as num).toDouble();
         _vehicleName = stats['vehicleName'] ?? 'Unknown';
         _vehicleType = stats['vehicleType'] ?? {};
+        _stats = dbStats;
         _isLoading = false;
       });
     }
+  }
+
+  // ... (realtime setup remains same)
+
+  Widget _buildDashboardOverview() {
+    final earnings = (_stats['earnings'] as num?)?.toDouble() ?? 0.0;
+    final completed = _stats['completed'] ?? 0;
+    final active = _stats['active'] ?? 0;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Colors.indigo.shade900, Colors.indigo.shade600],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.indigo.withOpacity(0.3),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Total Earnings', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  SizedBox(height: 4),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), shape: BoxShape.circle),
+                child: const Icon(Icons.account_balance_wallet, color: Colors.white),
+              )
+            ],
+          ),
+           Text(
+            'Rs. ${earnings.toStringAsFixed(0)}',
+            style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.check_circle, color: Colors.greenAccent, size: 20),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                           Text('$completed', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                           const Text('Completed', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.local_shipping, color: Colors.orangeAccent, size: 20),
+                      const SizedBox(width: 8),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                           Text('$active', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                           const Text('Active', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                        ],
+                      )
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
   }
 
   void _setupRealtimeSubscription() {
@@ -185,7 +297,10 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
 
     return Column(
       children: [
-        // Load Meter Section
+        // 1. Dashboard Overview (New Section)
+        _buildDashboardOverview(),
+
+        // 2. Load Meter Section
         Container(
           padding: const EdgeInsets.all(16),
           color: Colors.blueGrey.shade50,
