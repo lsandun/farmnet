@@ -141,6 +141,40 @@ class MarketplaceRepository {
         .update({'status': newStatus})
         .eq('id', orderId);
   }
+
+  // 8. Get Farmer Stats
+  Future<Map<String, dynamic>> getFarmerStats() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return {'totalSales': 0.0, 'pendingCount': 0, 'activeCount': 0};
+
+    final response = await _supabase
+        .from('orders')
+        .select('status, total_price')
+        .eq('farmer_id', user.id);
+
+    double totalSales = 0.0;
+    int pendingCount = 0;
+    int activeCount = 0;
+
+    for (var order in response) {
+      final status = order['status'] as String?;
+      final price = (order['total_price'] as num?)?.toDouble() ?? 0.0;
+
+      if (status == 'completed' || status == 'delivered') {
+        totalSales += price;
+      } else if (status == 'pending') {
+        pendingCount++;
+      } else if (status == 'accepted' || status == 'in_transit' || status == 'ready_for_pickup') {
+        activeCount++;
+      }
+    }
+
+    return {
+      'totalSales': totalSales,
+      'pendingCount': pendingCount,
+      'activeCount': activeCount,
+    };
+  }
 }
 
 final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) {
