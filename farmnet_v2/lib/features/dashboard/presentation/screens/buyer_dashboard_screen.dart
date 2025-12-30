@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'buyer/buyer_home_tab.dart';
 import 'buyer/buyer_orders_tab.dart';
-import 'buyer/buyer_profile_tab.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../features/profile/data/profile_provider.dart';
 
@@ -19,7 +18,6 @@ class _BuyerDashboardScreenState extends ConsumerState<BuyerDashboardScreen> {
   final List<Widget> _tabs = const [
     BuyerHomeTab(),
     BuyerOrdersTab(),
-    BuyerProfileTab(),
   ];
 
   void _onItemTapped(int index) {
@@ -75,10 +73,6 @@ class _BuyerDashboardScreenState extends ConsumerState<BuyerDashboardScreen> {
           NavigationDestination(
             icon: Icon(Icons.shopping_bag),
             label: 'My Orders',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            label: 'Profile',
           ),
         ],
       ),

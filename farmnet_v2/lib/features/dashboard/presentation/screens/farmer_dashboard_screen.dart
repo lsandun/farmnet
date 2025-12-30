@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'farmer/farmer_listings_tab.dart';
 import 'farmer/farmer_orders_tab.dart';
-import 'farmer/farmer_profile_tab.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../features/profile/data/profile_provider.dart';
 
@@ -19,7 +18,6 @@ class _FarmerDashboardScreenState extends ConsumerState<FarmerDashboardScreen> {
   final List<Widget> _tabs = const [
     FarmerListingsTab(),
     FarmerOrdersTab(),
-    FarmerProfileTab(),
   ];
 
   void _onItemTapped(int index) {
@@ -75,10 +73,6 @@ class _FarmerDashboardScreenState extends ConsumerState<FarmerDashboardScreen> {
           NavigationDestination(
             icon: Icon(Icons.list_alt),
             label: 'Orders',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            label: 'Profile',
           ),
         ],
       ),

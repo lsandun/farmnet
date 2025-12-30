@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_cropper/image_cropper.dart';
+import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:farmnet_v2/features/profile/data/profile_repository.dart';
 import 'package:farmnet_v2/features/profile/data/profile_provider.dart';
 import 'crop_screen.dart';
@@ -21,7 +22,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   File? _imageFile;
   bool _isLoading = false;
   String? _avatarUrl;
-  
+  String _userRole = 'user';
+
   // Addresses State
   List<Map<String, dynamic>> _addresses = [];
   bool _isLoadingAddresses = false;
@@ -36,7 +38,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     super.initState();
     _fetchProfile();
     _fetchAddresses();
-    _fetchVehicleData(); // Fetch vehicles
+    _fetchVehicleData();
+  }
+
+  Future<void> _fetchProfile() async {
+    final data = await ref.read(profileRepositoryProvider).getProfile();
+    if (data != null && mounted) {
+      setState(() {
+        _nameController.text = data['full_name'] ?? '';
+        _phoneController.text = data['phone_number'] ?? '';
+        _avatarUrl = data['avatar_url'];
+        _userRole = data['role'] ?? 'user';
+      });
+    }
+  }
+
+  Future<void> _fetchAddresses() async {
+    setState(() => _isLoadingAddresses = true);
+    try {
+      final addresses = await ref.read(profileRepositoryProvider).getAddresses();
+      if (mounted) {
+        setState(() {
+          _addresses = addresses;
+          _isLoadingAddresses = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _isLoadingAddresses = false);
+    }
   }
 
   Future<void> _fetchVehicleData() async {
@@ -57,80 +86,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  Future<void> _updateTransporterVehicle(int? newId) async {
-    if (newId == null) return;
-    try {
-      await ref.read(profileRepositoryProvider).updateTransporterVehicle(newId);
-      setState(() => _selectedVehicleId = newId);
-      if(mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vehicle Updated!')));
-    } catch (e) {
-       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
-    }
-  }
-
-  Widget _buildVehicleDropdown() {
-    if (_isLoadingVehicles) return const Center(child: CircularProgressIndicator());
-    
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DropdownButtonFormField<int>(
-          value: _selectedVehicleId,
-          decoration: const InputDecoration(
-            labelText: 'Select Your Vehicle Type',
-            border: OutlineInputBorder(),
-          ),
-          items: _vehicleTypes.map((v) {
-             final name = v['name'];
-             final capacity = v['max_capacity_kg'];
-             final base = v['base_fee'];
-             final rate = v['price_per_kg'];
-             return DropdownMenuItem<int>(
-               value: v['id'],
-               child: Text('$name ($capacity kg)'),
-             );
-          }).toList(),
-          onChanged: _updateTransporterVehicle,
-        ),
-        if (_selectedVehicleId != null) ...[
-           const SizedBox(height: 8),
-           Builder(builder: (context) {
-             final v = _vehicleTypes.firstWhere((e) => e['id'] == _selectedVehicleId, orElse: () => {});
-             if (v.isEmpty) return const SizedBox.shrink();
-             return Text('Base Fee: Rs. ${v["base_fee"]} | Rate: Rs. ${v["price_per_kg"]}/kg', 
-                 style: const TextStyle(color: Colors.grey, fontSize: 13));
-           })
-        ]
-      ],
-    );
-  }
-
-  Future<void> _fetchProfile() async {
-    final data = await ref.read(profileRepositoryProvider).getProfile();
-    if (data != null && mounted) {
-      setState(() {
-        _nameController.text = data['full_name'] ?? '';
-        _phoneController.text = data['phone_number'] ?? '';
-        _avatarUrl = data['avatar_url'];
-      });
-    }
-  }
-
-  Future<void> _fetchAddresses() async {
-    setState(() => _isLoadingAddresses = true);
-    final addresses = await ref.read(profileRepositoryProvider).getAddresses();
-    if (mounted) {
-      setState(() {
-        _addresses = addresses;
-        _isLoadingAddresses = false;
-      });
-    }
-  }
-
   Future<void> _pickImage() async {
     final pickedFile = await ImagePicker().pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
-      // Use the custom CropScreen for ALL platforms (Mobile & Desktop)
       final croppedFile = await Navigator.push<File>(
         context,
         MaterialPageRoute(
@@ -156,7 +114,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Profile Updated Successfully!')),
       );
-      if (updateImage) _fetchProfile(); // Refresh avatar URL
+      if (updateImage) _fetchProfile();
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e')),
@@ -166,68 +124,219 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     }
   }
 
-  // List of Sri Lankan Districts
-  final List<String> sriLankaDistricts = [
-    'Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 
-    'Hambantota', 'Jaffna', 'Kalutara', 'Kandy', 'Kegalle', 'Kilinochchi', 'Kurunegala', 
-    'Mannar', 'Matale', 'Matara', 'Monaragala', 'Mullaitivu', 'Nuwara Eliya', 
-    'Polonnaruwa', 'Puttalam', 'Ratnapura', 'Trincomalee', 'Vavuniya'
-  ];
+  Future<void> _updateTransporterVehicle(int? newId) async {
+    if (newId == null) return;
+    try {
+      await ref.read(profileRepositoryProvider).updateTransporterVehicle(newId);
+      setState(() => _selectedVehicleId = newId);
+      if(mounted) {
+         Navigator.pop(context); // Close dialog
+         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vehicle Updated!')));
+      }
+    } catch (e) {
+       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error: $e')));
+    }
+  }
 
-  void _showAddAddressDialog() {
+  // --- Dialogs ---
+
+  void _showPersonalDetailsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Personal Details'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _nameController,
+              decoration: const InputDecoration(labelText: 'Full Name', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: _phoneController,
+              decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder()),
+              keyboardType: TextInputType.phone,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context);
+              _updateProfile();
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showAddressBookDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) => DraggableScrollableSheet(
+        initialChildSize: 0.6,
+        minChildSize: 0.4,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) => StatefulBuilder(
+          builder: (context, setState) { // Use StatefulBuilder to manage local loading/list state if needed
+            return Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                children: [
+                   Row(
+                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                     children: [
+                       const Text('My Address Book', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                       IconButton(
+                         icon: const Icon(Icons.add_circle, color: Colors.green),
+                         onPressed: () {
+                           // Close bottom sheet and show add dialog, or show add dialog on top
+                           // Showing dialog on top of bottom sheet is fine
+                           _showAddAddressDialog(onSuccess: () { 
+                             _fetchAddresses().then((_) {
+                               if(mounted) setState((){}); // Refresh the list inside the sheet
+                             });
+                           });
+                         },
+                       ),
+                     ],
+                   ),
+                   const Divider(),
+                   Expanded(
+                     child: _isLoadingAddresses
+                     ? const Center(child: CircularProgressIndicator())
+                     : _addresses.isEmpty
+                        ? const Center(child: Text('No addresses saved.', style: TextStyle(color: Colors.grey)))
+                        : ListView.builder(
+                            controller: scrollController,
+                            itemCount: _addresses.length,
+                            itemBuilder: (context, index) {
+                              final addr = _addresses[index];
+                              return Card(
+                                margin: const EdgeInsets.symmetric(vertical: 4),
+                                child: ListTile(
+                                  leading: const Icon(Icons.location_on_outlined),
+                                  title: Text(addr['label'] ?? 'Address'),
+                                  subtitle: Text('${addr['address_line']}, ${addr['city']}'),
+                                  trailing: IconButton(
+                                    icon: const Icon(Icons.delete_outline, color: Colors.red),
+                                    onPressed: () async {
+                                       await ref.read(profileRepositoryProvider).deleteAddress(addr['id']);
+                                       await _fetchAddresses();
+                                       if(mounted) setState((){});
+                                    },
+                                  ),
+                                ),
+                              );
+                            },
+                          ),
+                   ),
+                ],
+              ),
+            );
+          }
+        ),
+      ),
+    );
+  }
+
+  void _showVehicleDetailsDialog() {
+    if (_isLoadingVehicles) return;
+    
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Select Vehicle Type'),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: _vehicleTypes.map((v) {
+              final isSelected = v['id'] == _selectedVehicleId;
+              return RadioListTile<int>(
+                title: Text(v['name']),
+                subtitle: Text('${v['max_capacity_kg']}kg • Rs.${v['price_per_kg']}/kg'),
+                value: v['id'],
+                groupValue: _selectedVehicleId,
+                onChanged: _updateTransporterVehicle,
+                selected: isSelected,
+              );
+            }).toList(),
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+        ],
+      ),
+    );
+  }
+
+  void _showAddAddressDialog({required VoidCallback onSuccess}) {
     final labelCtrl = TextEditingController();
     final addressCtrl = TextEditingController();
     final cityCtrl = TextEditingController();
-    // final districtCtrl = TextEditingController(); // Replaced by Dropdown
     String? _selectedDistrict;
     final contactCtrl = TextEditingController();
-    final _formKey = GlobalKey<FormState>(); // Added form key for validation
+    final _formKey = GlobalKey<FormState>();
+
+    // List of Sri Lankan Districts
+    final List<String> sriLankaDistricts = [
+      'Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 
+      'Hambantota', 'Jaffna', 'Kalutara', 'Kandy', 'Kegalle', 'Kilinochchi', 'Kurunegala', 
+      'Mannar', 'Matale', 'Matara', 'Monaragala', 'Mullaitivu', 'Nuwara Eliya', 
+      'Polonnaruwa', 'Puttalam', 'Ratnapura', 'Trincomalee', 'Vavuniya'
+    ];
 
     showDialog(
       context: context,
-      builder: (context) => StatefulBuilder( // Use StatefulBuilder for dropdown state
+      builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
             title: const Text('Add New Address'),
             content: SingleChildScrollView(
-              child: Form( // Wrap in Form for validation
+              child: Form(
                 key: _formKey,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextFormField(
-                      controller: labelCtrl, 
+                      controller: labelCtrl,
                       decoration: const InputDecoration(labelText: 'Label (e.g. Home)'),
-                      validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                      validator: (v) => v!.isEmpty ? 'Required' : null,
                     ),
                     TextFormField(
-                        controller: addressCtrl, 
-                        decoration: const InputDecoration(labelText: 'Address'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                      controller: addressCtrl,
+                      decoration: const InputDecoration(labelText: 'Address'),
+                      validator: (v) => v!.isEmpty ? 'Required' : null,
                     ),
                     TextFormField(
-                        controller: cityCtrl, 
-                        decoration: const InputDecoration(labelText: 'City'),
-                        validator: (v) => v == null || v.isEmpty ? 'Required' : null,
+                      controller: cityCtrl,
+                      decoration: const InputDecoration(labelText: 'City'),
+                      validator: (v) => v!.isEmpty ? 'Required' : null,
                     ),
                     const SizedBox(height: 10),
-                    // Dropdown for District
                     DropdownButtonFormField<String>(
                       value: _selectedDistrict,
                       decoration: const InputDecoration(labelText: 'District'),
-                      items: sriLankaDistricts.map((district) {
-                        return DropdownMenuItem(value: district, child: Text(district));
-                      }).toList(),
-                      onChanged: (val) {
-                        setState(() => _selectedDistrict = val);
-                      },
-                      validator: (val) => val == null || val.isEmpty ? 'Please select a district' : null,
+                      items: sriLankaDistricts.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(),
+                      onChanged: (val) => setState(() => _selectedDistrict = val),
+                      validator: (val) => val == null ? 'Required' : null,
                     ),
                     const SizedBox(height: 10),
                     TextFormField(
-                        controller: contactCtrl, 
-                        decoration: const InputDecoration(labelText: 'Contact Number (Optional)'),
-                        keyboardType: TextInputType.phone,
+                      controller: contactCtrl,
+                      decoration: const InputDecoration(labelText: 'Contact (Optional)'),
                     ),
                   ],
                 ),
@@ -238,20 +347,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ElevatedButton(
                 onPressed: () async {
                   if (_formKey.currentState!.validate()) {
-                    Navigator.pop(context);
-                    // Access parent state to show loading (requires caution if parent invalid, but ok here)
-                    this.setState(() => _isLoadingAddresses = true);
+                    Navigator.pop(context); // Close dialog first
+                    // Trigger save
                     try {
                       await ref.read(profileRepositoryProvider).addAddress(
-                        label: labelCtrl.text,
-                        addressLine: addressCtrl.text,
-                        city: cityCtrl.text,
-                        district: _selectedDistrict, // Use selected dropdown value
-                        contactNumber: contactCtrl.text.isEmpty ? null : contactCtrl.text,
-                      );
-                      _fetchAddresses();
-                    } catch(e) {
-                       // Ideally show error
+                            label: labelCtrl.text,
+                            addressLine: addressCtrl.text,
+                            city: cityCtrl.text,
+                            district: _selectedDistrict,
+                            contactNumber: contactCtrl.text.isEmpty ? null : contactCtrl.text,
+                          );
+                      onSuccess();
+                    } catch (e) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error adding address: $e')));
                     }
                   }
                 },
@@ -264,130 +372,271 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     );
   }
 
-  Future<void> _deleteAddress(int id) async {
-      setState(() => _isLoadingAddresses = true);
-      await ref.read(profileRepositoryProvider).deleteAddress(id);
-      _fetchAddresses();
+  // --- UI Components ---
+
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
+      child: Text(
+        title.toUpperCase(),
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.bold,
+          color: Colors.grey[600],
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildListTile({
+    required IconData icon,
+    required String title,
+    String? subtitle,
+    required VoidCallback onTap,
+    Color? iconColor,
+    bool showArrow = true,
+  }) {
+    return ListTile(
+      leading: Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: (iconColor ?? Colors.blue).withOpacity(0.1),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, color: iconColor ?? Colors.blue, size: 20),
+      ),
+      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w500)),
+      subtitle: subtitle != null ? Text(subtitle, style: const TextStyle(fontSize: 12)) : null,
+      trailing: showArrow ? const Icon(Icons.arrow_forward_ios, size: 16, color: Colors.grey) : null,
+      onTap: onTap,
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    // Role Color
+    Color roleColor = Colors.grey;
+    if (_userRole.toLowerCase() == 'farmer') roleColor = Colors.green;
+    if (_userRole.toLowerCase() == 'buyer') roleColor = Colors.orange;
+    if (_userRole.toLowerCase() == 'transporter') roleColor = Colors.blue;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('My Profile')),
-      body: _isLoading 
-        ? const Center(child: CircularProgressIndicator()) 
-        : SingleChildScrollView(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            children: [
-              // 1. Avatar Section
-              Stack(
+      appBar: AppBar(
+        title: const Text('Profile'),
+        centerTitle: true,
+        elevation: 0,
+      ),
+      body: _isLoading ? const Center(child: CircularProgressIndicator()) : SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // --- HEADER ---
+            Center(
+              child: Column(
                 children: [
-                  CircleAvatar(
-                    radius: 50,
-                    backgroundImage: _imageFile != null 
-                        ? FileImage(_imageFile!) 
-                        : (_avatarUrl != null ? NetworkImage(_avatarUrl!) : null) as ImageProvider?,
-                    child: _imageFile == null && _avatarUrl == null 
-                        ? const Icon(Icons.person, size: 50) 
-                        : null,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: CircleAvatar(
-                      radius: 18,
-                      backgroundColor: Colors.white,
-                      child: IconButton(
-                        icon: const Icon(Icons.camera_alt, size: 18),
-                        onPressed: _pickImage,
+                  const SizedBox(height: 20),
+                  Stack(
+                    children: [
+                      CircleAvatar(
+                        radius: 55,
+                        backgroundImage: _imageFile != null 
+                            ? FileImage(_imageFile!) 
+                            : (_avatarUrl != null ? NetworkImage(_avatarUrl!) : null) as ImageProvider?,
+                        child: _imageFile == null && _avatarUrl == null 
+                            ? const Icon(Icons.person, size: 60, color: Colors.grey) 
+                            : null,
                       ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-
-              // 2. Personal Info Form
-              TextField(
-                controller: _nameController,
-                decoration: const InputDecoration(labelText: 'Full Name', border: OutlineInputBorder()),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _phoneController,
-                decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder()),
-                 keyboardType: TextInputType.phone,
-              ),
-              const SizedBox(height: 20),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => _updateProfile(),
-                  child: const Text('Save Details'),
-                ),
-              ),
-
-              const Divider(height: 40),
-
-              // 2.5 Transporter Details (If User is Transporter)
-              Consumer(builder: (context, ref, _) {
-                  final profileAsync = ref.watch(profileProvider);
-                  return profileAsync.when(
-                    data: (profile) {
-                      final role = profile?['role'] ?? 'farmer'; // Default farmer
-                      if (role != 'transporter') return const SizedBox.shrink();
-
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                           const Text('Transport Details', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                           const SizedBox(height: 10),
-                           _buildVehicleDropdown(), // Defined below
-                           const Divider(height: 40),
-                        ],
-                      );
-                    },
-                    loading: () => const SizedBox.shrink(),
-                    error: (_, __) => const SizedBox.shrink(),
-                  );
-              }),
-
-              // 3. Address Book
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text('My Addresses', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  IconButton(onPressed: _showAddAddressDialog, icon: const Icon(Icons.add_circle)),
-                ],
-              ),
-              
-              if (_isLoadingAddresses)
-                  const CircularProgressIndicator()
-              else if (_addresses.isEmpty)
-                  const Text('No addresses saved.', style: TextStyle(color: Colors.grey))
-              else
-                  ListView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _addresses.length,
-                    itemBuilder: (context, index) {
-                      final addr = _addresses[index];
-                      return Card(
-                        child: ListTile(
-                          leading: const Icon(Icons.location_on),
-                          title: Text(addr['label'] ?? 'Address'),
-                          subtitle: Text('${addr['address_line']}, ${addr['city']}'),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete, color: Colors.red),
-                            onPressed: () => _deleteAddress(addr['id']),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: GestureDetector(
+                          onTap: _pickImage,
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: const BoxDecoration(
+                              color: Colors.blue,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(Icons.camera_alt, size: 18, color: Colors.white),
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ],
                   ),
+                  const SizedBox(height: 16),
+                  Text(
+                    _nameController.text.isNotEmpty ? _nameController.text : 'User Name',
+                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _phoneController.text.isNotEmpty ? _phoneController.text : 'No phone number',
+                    style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: roleColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: roleColor.withOpacity(0.5)),
+                    ),
+                    child: Text(
+                      _userRole.toUpperCase(),
+                      style: TextStyle(color: roleColor, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+
+            // --- ACCOUNT INFO ---
+            _buildSectionHeader('Account Info'),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))],
+              ),
+              child: Column(
+                children: [
+                  _buildListTile(
+                    icon: Icons.person_outline,
+                    title: 'Personal Details',
+                    subtitle: 'Name, Phone',
+                    onTap: _showPersonalDetailsDialog,
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _buildListTile(
+                    icon: Icons.book_outlined,
+                    title: 'My Address Book',
+                    subtitle: 'Manage saved addresses',
+                    onTap: _showAddressBookDialog,
+                  ),
+                ],
+              ),
+            ),
+
+            // --- ROLE SPECIFICS ---
+            if (_userRole == 'transporter') ...[
+              _buildSectionHeader('Role Specifics'),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))],
+                ),
+                child: Column(
+                  children: [
+                     _buildListTile(
+                      icon: Icons.local_shipping_outlined,
+                      title: 'Vehicle Details',
+                      subtitle: _selectedVehicleId != null 
+                        ? _vehicleTypes.firstWhere((e) => e['id'] == _selectedVehicleId, orElse: () => {'name': 'Unknown'})['name'] 
+                        : 'Select Vehicle',
+                      onTap: _showVehicleDetailsDialog,
+                    ),
+                  ],
+                ),
+              ),
             ],
-          ),
+             if (_userRole == 'farmer') ...[
+              _buildSectionHeader('Role Specifics'),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12),
+                  boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))],
+                ),
+                child: Column(
+                  children: [
+                     _buildListTile(
+                      icon: Icons.agriculture_outlined,
+                      title: 'Farm Details',
+                      subtitle: 'Comming Soon',
+                      onTap: () {
+                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Farm Details feature coming soon!')));
+                      },
+                      iconColor: Colors.green,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+
+            // --- APP SETTINGS ---
+            _buildSectionHeader('App Settings'),
+            Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                boxShadow: [BoxShadow(color: Colors.grey.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, 4))],
+              ),
+              child: Column(
+                children: [
+                  _buildListTile(
+                    icon: Icons.compare_arrows,
+                    title: 'Switch Role',
+                    subtitle: 'Change between Farmer, Buyer, or Transporter',
+                    onTap: () => context.go('/role-selection'),
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _buildListTile(
+                    icon: Icons.language,
+                    title: 'Language',
+                    subtitle: 'English (Default)',
+                    onTap: () {},
+                    showArrow: false,
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _buildListTile(
+                    icon: Icons.description_outlined,
+                    title: 'Terms & Conditions',
+                    onTap: () {},
+                  ),
+                  const Divider(height: 1, indent: 56),
+                  _buildListTile(
+                    icon: Icons.info_outline,
+                    title: 'App Version',
+                    subtitle: 'v1.0.0',
+                    onTap: () {},
+                    showArrow: false,
+                  ),
+                ],
+              ),
+            ),
+
+            // --- FOOTER ---
+            const SizedBox(height: 40),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  style: OutlinedButton.styleFrom(
+                    side: const BorderSide(color: Colors.red),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    foregroundColor: Colors.red,
+                  ),
+                  onPressed: () async {
+                    await Supabase.instance.client.auth.signOut();
+                    if(mounted) context.go('/login');
+                  },
+                  child: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ),
+            const SizedBox(height: 40),
+          ],
+        ),
       ),
     );
   }

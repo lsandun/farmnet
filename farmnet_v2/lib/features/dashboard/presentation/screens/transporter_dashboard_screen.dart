@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../../features/profile/data/profile_provider.dart';
 import 'transporter/transporter_jobs_tab.dart';
 import 'transporter/transporter_deliveries_tab.dart';
-import 'transporter/transporter_profile_tab.dart';
 
 class TransporterDashboardScreen extends ConsumerStatefulWidget {
   const TransporterDashboardScreen({super.key});
@@ -19,7 +18,6 @@ class _TransporterDashboardScreenState extends ConsumerState<TransporterDashboar
   final List<Widget> _tabs = const [
     TransporterJobsTab(),
     TransporterDeliveriesTab(),
-    TransporterProfileTab(),
   ];
 
   void _onItemTapped(int index) {
@@ -75,10 +73,6 @@ class _TransporterDashboardScreenState extends ConsumerState<TransporterDashboar
           NavigationDestination(
             icon: Icon(Icons.assignment_turned_in),
             label: 'My Deliveries',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person),
-            label: 'Profile',
           ),
         ],
       ),
