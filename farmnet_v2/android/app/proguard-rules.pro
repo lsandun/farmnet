@@ -18,3 +18,6 @@
 -keep class com.yalantis.ucrop.** { *; }
 -keep interface com.yalantis.ucrop.** { *; }
 -dontwarn com.yalantis.ucrop.**
+
+# Google Play Core (Fix for missing class errors)
+-dontwarn com.google.android.play.core.**
