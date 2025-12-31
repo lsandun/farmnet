@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farmnet_v2/features/marketplace/data/marketplace_repository.dart';
 import 'package:go_router/go_router.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class BuyerHomeScreen extends ConsumerStatefulWidget {
   const BuyerHomeScreen({super.key});
@@ -15,11 +16,23 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
   String _selectedCategory = 'All';
   final List<String> _categories = ['All', 'Vegetable', 'Fruit', 'Grains', 'Spices'];
 
+  String _getLocalizedCategory(BuildContext context, String category) {
+    final loc = AppLocalizations.of(context)!;
+    switch (category) {
+      case 'All': return loc.filterAll;
+      case 'Vegetable': return loc.catVegetables;
+      case 'Fruit': return loc.catFruits;
+      case 'Grains': return loc.catGrains;
+      case 'Spices': return loc.catSpices;
+      default: return category;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Marketplace'),
+        title: Text(AppLocalizations.of(context)!.marketplaceTitle),
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(110), // Increased Height
           child: Column(
@@ -29,7 +42,7 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: TextField(
                   decoration: InputDecoration(
-                    hintText: 'Search items (e.g. Carrot)',
+                    hintText: AppLocalizations.of(context)!.searchHint,
                     prefixIcon: const Icon(Icons.search),
                     filled: true,
                     fillColor: Colors.white,
@@ -60,7 +73,7 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
                     selected: isSelected,
-                    label: Text(category),
+                    label: Text(_getLocalizedCategory(context, category)), // Localized Label
                     onSelected: (selected) {
                       setState(() {
                          _selectedCategory = category;
@@ -105,7 +118,7 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
           final listings = snapshot.data ?? [];
 
           if (listings.isEmpty) {
-            return const Center(child: Text('No listings found in this category.'));
+            return Center(child: Text(AppLocalizations.of(context)!.noDataFound));
           }
 
           return GridView.builder(
@@ -164,11 +177,11 @@ class _BuyerHomeScreenState extends ConsumerState<BuyerHomeScreen> {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            'LKR ${item['price_per_kg']}/kg',
+                            '${AppLocalizations.of(context)!.currencyRs} ${item['price_per_kg']}${AppLocalizations.of(context)!.perKg}',
                             style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 13),
                           ),
                           Text(
-                            '${item['available_qty_kg']} kg left',
+                            '${item['available_qty_kg']} kg ${AppLocalizations.of(context)!.available}',
                             style: const TextStyle(fontSize: 11, color: Colors.grey),
                           ),
                           const SizedBox(height: 4),

@@ -8,6 +8,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:farmnet_v2/features/profile/data/profile_repository.dart';
 import 'package:farmnet_v2/features/profile/data/profile_provider.dart';
 import 'package:farmnet_v2/features/settings/data/settings_repository.dart';
+import 'package:farmnet_v2/core/providers/language_provider.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 import 'crop_screen.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
@@ -145,18 +147,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Edit Personal Details'),
+        title: Text(AppLocalizations.of(context)!.editPersonalDetails),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: _nameController,
-              decoration: const InputDecoration(labelText: 'Full Name', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.fullName, border: const OutlineInputBorder()),
             ),
             const SizedBox(height: 16),
             TextField(
               controller: _phoneController,
-              decoration: const InputDecoration(labelText: 'Phone Number', border: OutlineInputBorder()),
+              decoration: InputDecoration(labelText: AppLocalizations.of(context)!.phoneNumber, border: const OutlineInputBorder()),
               keyboardType: TextInputType.phone,
             ),
           ],
@@ -164,14 +166,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
+            child: Text(AppLocalizations.of(context)!.cancel),
           ),
           ElevatedButton(
             onPressed: () {
               Navigator.pop(context);
               _updateProfile();
             },
-            child: const Text('Save'),
+            child: Text(AppLocalizations.of(context)!.save),
           ),
         ],
       ),
@@ -481,7 +483,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Profile'),
+        title: Text(AppLocalizations.of(context)!.profileTitle),
         centerTitle: true,
         elevation: 0,
       ),
@@ -552,7 +554,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             const Divider(height: 1),
 
             // --- ACCOUNT INFO ---
-            _buildSectionHeader('Account Info'),
+            _buildSectionHeader(AppLocalizations.of(context)!.accountInfo),
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
@@ -564,14 +566,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   _buildListTile(
                     icon: Icons.person_outline,
-                    title: 'Personal Details',
-                    subtitle: 'Name, Phone',
+                    title: AppLocalizations.of(context)!.personalDetails,
+                    subtitle: 'Name, Phone', // Could localize this too if strictly needed, but kept as is for now or use generic
                     onTap: _showPersonalDetailsDialog,
                   ),
                   const Divider(height: 1, indent: 56),
                   _buildListTile(
                     icon: Icons.book_outlined,
-                    title: 'My Address Book',
+                    title: AppLocalizations.of(context)!.addressBook,
                     subtitle: 'Manage saved addresses',
                     onTap: _showAddressBookDialog,
                   ),
@@ -581,7 +583,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
             // --- ROLE SPECIFICS ---
             if (_userRole == 'transporter') ...[
-              _buildSectionHeader('Role Specifics'),
+              _buildSectionHeader(AppLocalizations.of(context)!.roleSpecifics),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
@@ -593,7 +595,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                      _buildListTile(
                       icon: Icons.local_shipping_outlined,
-                      title: 'Vehicle Details',
+                      title: 'Vehicle Details', // Missing key for this, keeping English for safety or add if user asked? User didn't ask for Vehicle Details key. 
                       subtitle: _selectedVehicleId != null 
                         ? _vehicleTypes.firstWhere((e) => e['id'] == _selectedVehicleId, orElse: () => {'name': 'Unknown'})['name'] 
                         : 'Select Vehicle',
@@ -604,7 +606,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ],
              if (_userRole == 'farmer') ...[
-              _buildSectionHeader('Role Specifics'),
+              _buildSectionHeader(AppLocalizations.of(context)!.roleSpecifics),
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
@@ -616,10 +618,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   children: [
                      _buildListTile(
                       icon: Icons.agriculture_outlined,
-                      title: 'Farm Details',
-                      subtitle: 'Comming Soon',
+                      title: AppLocalizations.of(context)!.farmDetails,
+                      subtitle: AppLocalizations.of(context)!.farmDetailsSubtitle,
                       onTap: () {
-                         ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Farm Details feature coming soon!')));
+                         context.push('/farmer-details');
                       },
                       iconColor: Colors.green,
                     ),
@@ -629,7 +631,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ],
 
             // --- APP SETTINGS ---
-            _buildSectionHeader('App Settings'),
+            _buildSectionHeader(AppLocalizations.of(context)!.appSettings),
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
@@ -641,22 +643,61 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 children: [
                   _buildListTile(
                     icon: Icons.compare_arrows,
-                    title: 'Switch Role',
-                    subtitle: 'Change between Farmer, Buyer, or Transporter',
+                    title: AppLocalizations.of(context)!.switchRole,
+                    subtitle: AppLocalizations.of(context)!.switchRoleSubtitle,
                     onTap: () => context.go('/role-selection'),
                   ),
                   const Divider(height: 1, indent: 56),
                   _buildListTile(
                     icon: Icons.language,
-                    title: 'Language',
-                    subtitle: 'English (Default)',
-                    onTap: () {},
-                    showArrow: false,
+                    title: AppLocalizations.of(context)!.language,
+                    subtitle: 'English / සිංහල / தமிழ்',
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        builder: (context) {
+                          return Container(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text('Select Language', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+                                const SizedBox(height: 10),
+                                ListTile(
+                                  leading: const Text('🇺🇸', style: TextStyle(fontSize: 24)),
+                                  title: const Text('English'),
+                                  onTap: () {
+                                    ref.read(languageProvider.notifier).setLocale(const Locale('en'));
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                                ListTile(
+                                  leading: const Text('🇱🇰', style: TextStyle(fontSize: 24)),
+                                  title: const Text('Sinhala (සිංහල)'),
+                                  onTap: () {
+                                    ref.read(languageProvider.notifier).setLocale(const Locale('si'));
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                                ListTile(
+                                  leading: const Text('🇱🇰', style: TextStyle(fontSize: 24)),
+                                  title: const Text('Tamil (தமிழ்)'),
+                                  onTap: () {
+                                    ref.read(languageProvider.notifier).setLocale(const Locale('ta'));
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
                   const Divider(height: 1, indent: 56),
                   _buildListTile(
                     icon: Icons.description_outlined,
-                    title: 'Terms & Conditions',
+                    title: AppLocalizations.of(context)!.termsConditions,
                     onTap: _showTermsDialog,
                   ),
                   const Divider(height: 1, indent: 56),
@@ -665,7 +706,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     builder: (context, snapshot) {
                       return _buildListTile(
                         icon: Icons.info_outline,
-                        title: 'App Version',
+                        title: AppLocalizations.of(context)!.appVersion,
                         subtitle: snapshot.hasData ? '${snapshot.data} (Latest)' : 'Loading...',
                         onTap: () {},
                         showArrow: false,
@@ -693,7 +734,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     await Supabase.instance.client.auth.signOut();
                     if(mounted) context.go('/login');
                   },
-                  child: const Text('Log Out', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: Text(AppLocalizations.of(context)!.logout, style: const TextStyle(fontWeight: FontWeight.bold)),
                 ),
               ),
             ),

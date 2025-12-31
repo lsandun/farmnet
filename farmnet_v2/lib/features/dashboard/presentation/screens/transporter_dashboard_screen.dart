@@ -5,6 +5,8 @@ import '../../../../features/profile/data/profile_provider.dart';
 import 'transporter/transporter_jobs_tab.dart';
 import 'transporter/transporter_deliveries_tab.dart';
 
+import 'package:farmnet_v2/l10n/app_localizations.dart';
+
 class TransporterDashboardScreen extends ConsumerStatefulWidget {
   const TransporterDashboardScreen({super.key});
 
@@ -15,22 +17,17 @@ class TransporterDashboardScreen extends ConsumerStatefulWidget {
 class _TransporterDashboardScreenState extends ConsumerState<TransporterDashboardScreen> {
   int _selectedIndex = 0;
 
-  final List<Widget> _tabs = const [
-    TransporterJobsTab(),
-    TransporterDeliveriesTab(),
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
+    // Moved tabs creation inside build to access context for localization
+    final List<Widget> tabs = const [
+      TransporterJobsTab(),
+      TransporterDeliveriesTab(),
+    ];
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Transporter Dashboard'),
+        title: Text(AppLocalizations.of(context)!.transporterDashboardTitle),
         centerTitle: true,
         actions: [
           Consumer(
@@ -61,18 +58,22 @@ class _TransporterDashboardScreenState extends ConsumerState<TransporterDashboar
           ),
         ],
       ),
-      body: _tabs[_selectedIndex],
+      body: tabs[_selectedIndex],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _onItemTapped,
-        destinations: const [
+        onDestinationSelected: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.local_shipping),
-            label: 'Find Jobs',
+            icon: const Icon(Icons.local_shipping),
+            label: AppLocalizations.of(context)!.availableJobs,
           ),
           NavigationDestination(
-            icon: Icon(Icons.assignment_turned_in),
-            label: 'My Deliveries',
+            icon: const Icon(Icons.assignment_turned_in),
+            label: AppLocalizations.of(context)!.myJobs,
           ),
         ],
       ),

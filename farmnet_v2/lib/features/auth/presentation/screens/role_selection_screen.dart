@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../data/auth_repository.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class RoleSelectionScreen extends ConsumerStatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -38,21 +39,21 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose your Role')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context)!.titleChooseRole)),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
                 children: [
-                   const Text(
-                    'How will you use FarmNet?',
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                   Text(
+                    AppLocalizations.of(context)!.subtitleHowToUse,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 32),
                   Expanded(
                     child: _RoleCard(
-                      label: 'Farmer',
+                      label: AppLocalizations.of(context)!.roleFarmer,
                       icon: Icons.grass,
                       color: Colors.green,
                       onTap: () => _selectRole('farmer'),
@@ -61,7 +62,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                   const SizedBox(height: 16),
                   Expanded(
                     child: _RoleCard(
-                      label: 'Buyer',
+                      label: AppLocalizations.of(context)!.roleBuyer,
                       icon: Icons.shopping_cart,
                       color: Colors.orange,
                       onTap: () => _selectRole('buyer'),
@@ -70,7 +71,7 @@ class _RoleSelectionScreenState extends ConsumerState<RoleSelectionScreen> {
                   const SizedBox(height: 16),
                   Expanded(
                     child: _RoleCard(
-                      label: 'Transporter',
+                      label: AppLocalizations.of(context)!.roleTransporter,
                       icon: Icons.local_shipping,
                       color: Colors.blue,
                       onTap: () => _selectRole('transporter'),

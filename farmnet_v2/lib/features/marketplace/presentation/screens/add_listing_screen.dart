@@ -1,10 +1,12 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../data/marketplace_repository.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class AddListingScreen extends ConsumerStatefulWidget {
   const AddListingScreen({super.key});
@@ -76,7 +78,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
 
     if (remainingSlots <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('You have already selected 3 images.')),
+        const SnackBar(content: Text('You have already selected 3 images.')), // Could localize this too
       );
       return;
     }
@@ -112,25 +114,25 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
     if (!_formKey.currentState!.validate()) return;
     if (_selectedImages.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select at least one image')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.errSelectImage)),
       );
       return;
     }
     if (_harvestDate == null) {
        ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a harvest date')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.errSelectHarvestDate)),
       );
       return;
     }
     if (_expiryDate == null) {
        ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select an expiry date')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.errSelectExpiryDate)),
       );
       return;
     }
     if (_selectedProductName.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select a product')),
+        SnackBar(content: Text(AppLocalizations.of(context)!.errSelectProduct)),
       );
       return;
     }
@@ -152,7 +154,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
       // ... success logic
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Listing posted successfully!')),
+          SnackBar(content: Text(AppLocalizations.of(context)!.msgListingAddedSuccess)),
         );
         context.pop(); 
       }
@@ -302,7 +304,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                   }
                 },
                 decoration: const InputDecoration(labelText: 'Produce Item'),
-                validator: (v) => v == null ? 'Required' : null,
+                validator: (v) => v == null ? AppLocalizations.of(context)!.errRequiredField : null,
               ),
               const SizedBox(height: 16),
 
@@ -310,7 +312,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                 controller: _descController,
                 decoration: const InputDecoration(labelText: 'Description (e.g. Organic, Freshly picked)'),
                 maxLines: 2,
-                validator: (v) => v?.isNotEmpty == true ? null : 'Required',
+                validator: (v) => v?.isNotEmpty == true ? null : AppLocalizations.of(context)!.errRequiredField,
               ),
               const SizedBox(height: 16),
               
@@ -322,7 +324,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                       controller: _priceController,
                       decoration: const InputDecoration(labelText: 'Price per Kg (LKR)'),
                       keyboardType: TextInputType.number,
-                      validator: (v) => v?.isNotEmpty == true ? null : 'Required',
+                      validator: (v) => v?.isNotEmpty == true ? null : AppLocalizations.of(context)!.errRequiredField,
                     ),
                   ),
                   const SizedBox(width: 16),
@@ -331,7 +333,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                       controller: _qtyController,
                       decoration: const InputDecoration(labelText: 'Available Qty (Kg)'),
                       keyboardType: TextInputType.number,
-                      validator: (v) => v?.isNotEmpty == true ? null : 'Required',
+                      validator: (v) => v?.isNotEmpty == true ? null : AppLocalizations.of(context)!.errRequiredField,
                     ),
                   ),
                 ],
@@ -343,7 +345,7 @@ class _AddListingScreenState extends ConsumerState<AddListingScreen> {
                 controller: _minQtyController,
                 decoration: const InputDecoration(labelText: 'Minimum Order Qty (Kg)'),
                 keyboardType: TextInputType.number,
-                validator: (v) => v?.isNotEmpty == true ? null : 'Required',
+                validator: (v) => v?.isNotEmpty == true ? null : AppLocalizations.of(context)!.errRequiredField,
               ),
               const SizedBox(height: 16),
 

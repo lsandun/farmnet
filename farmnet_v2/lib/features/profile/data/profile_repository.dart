@@ -143,6 +143,41 @@ class ProfileRepository {
       'updated_at': DateTime.now().toIso8601String(),
     });
   }
+  // --- Farmer Details Management ---
+
+  // 9. Get Farmer Details
+  Future<Map<String, dynamic>?> getFarmerDetails() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+
+    try {
+      final response = await _supabase
+          .from('farmers')
+          .select()
+          .eq('id', user.id)
+          .maybeSingle();
+      return response;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // 10. Update Farmer Details
+  Future<void> updateFarmerDetails({
+    required String farmName,
+    String? aboutFarm,
+    required String mainCrops,
+  }) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    await _supabase.from('farmers').upsert({
+      'id': user.id,
+      'farm_name': farmName,
+      'about_farm': aboutFarm,
+      'main_crops': mainCrops,
+    });
+  }
 }
 
 final profileRepositoryProvider = Provider<ProfileRepository>((ref) {

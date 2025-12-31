@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farmnet_v2/features/transport/data/transport_repository.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class TransporterDeliveriesTab extends ConsumerStatefulWidget {
   const TransporterDeliveriesTab({super.key});
@@ -121,9 +122,9 @@ class _TransporterDeliveriesTabState extends ConsumerState<TransporterDeliveries
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), borderRadius: BorderRadius.circular(8)),
-                  child: const Text('IN TRANSIT', style: TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 12)),
+                  child: Text(AppLocalizations.of(context)!.statusInTransit, style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold, fontSize: 12)),
                 ),
-                Text('Earn: Rs. $fee', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.green)),
+                Text('${AppLocalizations.of(context)!.earnings}: Rs. $fee', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.green)),
               ],
             ),
             const Divider(),
@@ -172,7 +173,7 @@ class _TransporterDeliveriesTabState extends ConsumerState<TransporterDeliveries
               child: ElevatedButton.icon(
                 onPressed: () => _confirmDelivery(job['id'], buyer['full_name'] ?? 'Buyer'),
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Mark as Delivered'),
+                label: Text(AppLocalizations.of(context)!.btnDeliver),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.blue[700],
                   foregroundColor: Colors.white,

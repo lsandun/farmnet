@@ -4,6 +4,7 @@ import 'farmer/farmer_listings_tab.dart';
 import 'farmer/farmer_orders_tab.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../features/profile/data/profile_provider.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class FarmerDashboardScreen extends ConsumerStatefulWidget {
   const FarmerDashboardScreen({super.key});
@@ -30,7 +31,7 @@ class _FarmerDashboardScreenState extends ConsumerState<FarmerDashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Farmer Dashboard'),
+        title: Text(AppLocalizations.of(context)!.farmerDashboardTitle),
         centerTitle: true,
         actions: [
           Consumer(
@@ -65,14 +66,14 @@ class _FarmerDashboardScreenState extends ConsumerState<FarmerDashboardScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
         onDestinationSelected: _onItemTapped,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.grass),
-            label: 'My Harvest',
+            icon: const Icon(Icons.grass),
+            label: AppLocalizations.of(context)!.myHarvest,
           ),
           NavigationDestination(
-            icon: Icon(Icons.list_alt),
-            label: 'Orders',
+            icon: const Icon(Icons.list_alt),
+            label: AppLocalizations.of(context)!.orders,
           ),
         ],
       ),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:farmnet_v2/features/marketplace/data/marketplace_repository.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class FarmerListingsTab extends ConsumerStatefulWidget {
   const FarmerListingsTab({super.key});
@@ -26,13 +27,13 @@ class _FarmerListingsTabState extends ConsumerState<FarmerListingsTab> {
           final listings = snapshot.data ?? [];
 
           if (listings.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                   Icon(Icons.grass, size: 64, color: Colors.grey),
-                   SizedBox(height: 16),
-                   Text('No listings yet. Add your first harvest!'),
+                   const Icon(Icons.grass, size: 64, color: Colors.grey),
+                   const SizedBox(height: 16),
+                   Text(AppLocalizations.of(context)!.noListings),
                 ],
               ),
             );
@@ -60,8 +61,8 @@ class _FarmerListingsTabState extends ConsumerState<FarmerListingsTab> {
                         )
                       : const Icon(Icons.image),
                   title: Text(item['title'] ?? 'Untitled', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  subtitle: Text('${item['available_qty_kg']} kg available'),
-                  trailing: Text('LKR ${item['price_per_kg']}/kg', 
+                  subtitle: Text('${item['available_qty_kg']} kg ${AppLocalizations.of(context)!.available}'),
+                  trailing: Text('${AppLocalizations.of(context)!.currencyRs} ${item['price_per_kg']}${AppLocalizations.of(context)!.perKg}', 
                     style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.green),
                   ),
                 ),
@@ -79,7 +80,7 @@ class _FarmerListingsTabState extends ConsumerState<FarmerListingsTab> {
           await context.push('/add-listing');
           setState(() {}); 
         },
-        label: const Text('Add Listing'),
+        label: Text(AppLocalizations.of(context)!.addListing),
         icon: const Icon(Icons.add),
         backgroundColor: Colors.green,
       ),

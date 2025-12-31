@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farmnet_v2/features/transport/data/transport_repository.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class TransporterJobsTab extends ConsumerStatefulWidget {
   const TransporterJobsTab({super.key});
@@ -113,11 +114,11 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Column(
+              Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Total Earnings', style: TextStyle(color: Colors.white70, fontSize: 14)),
-                  SizedBox(height: 4),
+                  Text(AppLocalizations.of(context)!.earnings, style: const TextStyle(color: Colors.white70, fontSize: 14)),
+                  const SizedBox(height: 4),
                 ],
               ),
               Container(
@@ -149,7 +150,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                            Text('$completed', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                           const Text('Completed', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                           Text(AppLocalizations.of(context)!.completed, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                         ],
                       )
                     ],
@@ -172,7 +173,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                            Text('$active', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
-                           const Text('Active', style: TextStyle(color: Colors.white70, fontSize: 12)),
+                           Text(AppLocalizations.of(context)!.active, style: const TextStyle(color: Colors.white70, fontSize: 12)),
                         ],
                       )
                     ],
@@ -213,6 +214,51 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
         .subscribe();
   }
 
+  String _getLocalizedDistrict(BuildContext context, String districtName) {
+    final loc = AppLocalizations.of(context)!;
+    switch (districtName.toLowerCase().replaceAll(' ', '')) {
+      case 'ampara': return loc.distAmpara;
+      case 'anuradhapura': return loc.distAnuradhapura;
+      case 'badulla': return loc.distBadulla;
+      case 'batticaloa': return loc.distBatticaloa;
+      case 'colombo': return loc.distColombo;
+      case 'galle': return loc.distGalle;
+      case 'gampaha': return loc.distGampaha;
+      case 'hambantota': return loc.distHambantota;
+      case 'jaffna': return loc.distJaffna;
+      case 'kalutara': return loc.distKalutara;
+      case 'kandy': return loc.distKandy;
+      case 'kegalle': return loc.distKegalle;
+      case 'kilinochchi': return loc.distKilinochchi;
+      case 'kurunegala': return loc.distKurunegala;
+      case 'mannar': return loc.distMannar;
+      case 'matale': return loc.distMatale;
+      case 'matara': return loc.distMatara;
+      case 'monaragala': return loc.distMonaragala;
+      case 'mullaitivu': return loc.distMullaitivu;
+      case 'nuwaraeliya': return loc.distNuwaraEliya;
+      case 'polonnaruwa': return loc.distPolonnaruwa;
+      case 'puttalam': return loc.distPuttalam;
+      case 'ratnapura': return loc.distRatnapura;
+      case 'trincomalee': return loc.distTrincomalee;
+      case 'vavuniya': return loc.distVavuniya;
+      default: return districtName;
+    }
+  }
+
+  String _getLocalizedVehicle(BuildContext context, String vehicleType) {
+    final loc = AppLocalizations.of(context)!;
+    switch (vehicleType.toLowerCase().replaceAll(' ', '')) {
+      case 'threewheeler': return loc.vehThreeWheeler;
+      case 'lorry': return loc.vehLorry;
+      case 'van': return loc.vehVan;
+      case 'truck': return loc.vehTruck;
+      case 'motorbike':
+      case 'bike': return loc.vehBike;
+      default: return vehicleType;
+    }
+  }
+
   Future<void> _showFilterDialog() async {
     final List<String> tempSelected = List.from(_selectedFilterDistricts);
     await showDialog(
@@ -221,13 +267,13 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
         return StatefulBuilder(
           builder: (context, setState) {
             return AlertDialog(
-              title: const Text('Filter by District'),
+              title: Text(AppLocalizations.of(context)!.filterByDistrict),
               content: SizedBox(
                 width: double.maxFinite,
                 child: ListView(
                   children: _allDistricts.map((district) {
                     return CheckboxListTile(
-                      title: Text(district),
+                      title: Text(_getLocalizedDistrict(context, district)),
                       value: tempSelected.contains(district),
                       onChanged: (bool? value) {
                         setState(() {
@@ -245,7 +291,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(context), 
-                  child: const Text('Cancel'),
+                  child: Text(AppLocalizations.of(context)!.cancel),
                 ),
                 ElevatedButton(
                   onPressed: () async {
@@ -258,7 +304,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                     );
                     _refreshAll();
                   },
-                  child: const Text('Apply & Save'),
+                  child: Text(AppLocalizations.of(context)!.btnApplySave),
                 ),
               ],
             );
@@ -314,7 +360,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                      children: [
                        Icon(Icons.directions_car, color: Colors.blueGrey.shade700),
                        const SizedBox(width: 8),
-                       Text('$_vehicleName Load', style: const TextStyle(fontWeight: FontWeight.bold)),
+                       Text(_vehicleName.isEmpty ? '' : '${_getLocalizedVehicle(context, _vehicleName)} ${AppLocalizations.of(context)!.vehicleDetails}', style: const TextStyle(fontWeight: FontWeight.bold)),
                      ],
                    ),
                    Text('${_currentLoad}kg / ${_maxCapacity}kg', style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -339,10 +385,8 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                _selectedFilterDistricts.isEmpty 
-                  ? 'All Districts' 
-                  : '${_selectedFilterDistricts.length} Districts Selected',
-                style: const TextStyle(fontWeight: FontWeight.bold),
+                _selectedFilterDistricts.isEmpty ? AppLocalizations.of(context)!.labelAllDistricts : '${_selectedFilterDistricts.length} ${AppLocalizations.of(context)!.districtsSelected}',
+                style: const TextStyle(color: Colors.blueAccent, fontWeight: FontWeight.bold),
               ),
               IconButton(
                 icon: Icon(
@@ -378,7 +422,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                   final address = job['user_addresses'] ?? {};
                   final qty = (job['quantity_kg'] as num?)?.toDouble() ?? 0.0;
                   
-                  final route = 'Farmer Location ➔ ${address['city'] ?? 'Buyer Location'}';
+                  final route = '${AppLocalizations.of(context)!.locationFrom}: Farmer Location ➔ ${AppLocalizations.of(context)!.locationTo}: ${address['city'] ?? 'Buyer Location'}';
                   
                   // Calculate Dynamic Fee
                   double fee = 0.0;
@@ -428,7 +472,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                           
                           // Dynamic Fee Display
                           if (_vehicleType.isNotEmpty)
-                             Text('Est. Earning: Rs. ${fee.toStringAsFixed(0)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold))
+                             Text('${AppLocalizations.of(context)!.earnings}: Rs. ${fee.toStringAsFixed(0)}', style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold))
                           else
                              const Text('Set up Profile to see Earnings', style: TextStyle(color: Colors.orange, fontStyle: FontStyle.italic)),
 
@@ -444,7 +488,7 @@ class _TransporterJobsTabState extends ConsumerState<TransporterJobsTab> {
                                 foregroundColor: Colors.white,
                               ),
                               child: Text(
-                                _vehicleType.isEmpty ? 'Update Profile First' : (hasSpace ? 'Accept Job' : 'Not Enough Space!'),
+                                _vehicleType.isEmpty ? 'Update Profile First' : (hasSpace ? AppLocalizations.of(context)!.btnAcceptJob : 'Not Enough Space!'),
                               ),
                             ),
                           ),

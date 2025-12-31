@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:farmnet_v2/features/marketplace/data/marketplace_repository.dart';
+import 'package:farmnet_v2/l10n/app_localizations.dart';
 
 class FarmerOrdersTab extends ConsumerStatefulWidget {
   const FarmerOrdersTab({super.key});
@@ -103,6 +104,19 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
     );
   }
 
+  String _getLocalizedStatus(BuildContext context, String status) {
+    final loc = AppLocalizations.of(context)!;
+    switch (status.toLowerCase()) {
+      case 'pending': return loc.statusPending;
+      case 'accepted': return loc.statusAccepted;
+      case 'rejected': return loc.statusRejected;
+      case 'completed': return loc.statusCompleted;
+      case 'in_transit': return loc.statusInTransit;
+      case 'delivered': return loc.statusDelivered;
+      default: return status.toUpperCase();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) return const Center(child: CircularProgressIndicator());
@@ -116,8 +130,8 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
           child: Column(
             children: [
               _buildStatCard(
-                'Total Sales', 
-                'Rs. ${_stats['totalSales'].toStringAsFixed(2)}', 
+                AppLocalizations.of(context)!.totalSales, 
+                '${AppLocalizations.of(context)!.currencyRs} ${_stats['totalSales'].toStringAsFixed(2)}', 
                 Colors.green.shade700, 
                 Icons.account_balance_wallet,
                 isLarge: true
@@ -127,7 +141,7 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
                 children: [
                   Expanded(
                     child: _buildStatCard(
-                      'Pending', 
+                      AppLocalizations.of(context)!.pending, 
                       '${_stats['pendingCount']}', 
                       Colors.orange, 
                       Icons.hourglass_empty
@@ -136,7 +150,7 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: _buildStatCard(
-                      'Active', 
+                      AppLocalizations.of(context)!.active, 
                       '${_stats['activeCount']}', 
                       Colors.blue, 
                       Icons.local_shipping
@@ -153,13 +167,13 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
         // --- ORDERS LIST ---
         Expanded(
           child: _orders.isEmpty 
-          ? const Center(
+          ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.inbox, size: 64, color: Colors.grey),
-                  SizedBox(height: 16),
-                  Text('No orders yet.', style: TextStyle(color: Colors.grey)),
+                  const Icon(Icons.inbox, size: 64, color: Colors.grey),
+                  const SizedBox(height: 16),
+                  Text(AppLocalizations.of(context)!.noOrdersYet, style: const TextStyle(color: Colors.grey)),
                 ],
               ),
             )
@@ -203,7 +217,7 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
                                 border: Border.all(color: _getStatusColor(status)),
                               ),
                               child: Text(
-                                status.toUpperCase(),
+                                _getLocalizedStatus(context, status), // Localized Status
                                 style: TextStyle(
                                     color: _getStatusColor(status), fontWeight: FontWeight.bold, fontSize: 12),
                               ),
@@ -238,7 +252,7 @@ class _FarmerOrdersTabState extends ConsumerState<FarmerOrdersTab> {
                         
                         // Price
                         Text(
-                          'Total: Rs. $total',
+                          '${AppLocalizations.of(context)!.labelTotal}: ${AppLocalizations.of(context)!.currencyRs} $total',
                           style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
                         ),
                         
