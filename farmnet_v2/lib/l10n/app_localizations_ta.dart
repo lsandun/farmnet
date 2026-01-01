@@ -461,4 +461,31 @@ class AppLocalizationsTa extends AppLocalizations {
 
   @override
   String get subtitleHowToUse => 'FarmNet ஐ எவ்வாறு பயன்படுத்துவீர்கள்?';
+
+  @override
+  String get searchOrdersHint => 'பொருள் பெயர் மூலம் தேடவும்...';
+
+  @override
+  String get filterDate => 'தேதி வாரியாக';
+
+  @override
+  String get headerToday => 'இன்று';
+
+  @override
+  String get headerYesterday => 'நேற்று';
+
+  @override
+  String get btnCancelOrder => 'ஆர்டரை ரத்துசெய்';
+
+  @override
+  String get statusCancelledByBuyer => 'ரத்து செய்யப்பட்டது (நீங்கள்)';
+
+  @override
+  String get dialogCancelTitle => 'ஆர்டரை ரத்து செய்யவா?';
+
+  @override
+  String get dialogCancelContent => 'நிச்சயமாக ரத்து செய்ய விரும்புகிறீர்களா?';
+
+  @override
+  String get msgOrderCancelled => 'ஆர்டர் ரத்து செய்யப்பட்டது';
 }

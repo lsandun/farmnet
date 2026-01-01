@@ -461,4 +461,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subtitleHowToUse => 'How will you use FarmNet?';
+
+  @override
+  String get searchOrdersHint => 'Search by item name...';
+
+  @override
+  String get filterDate => 'Filter by Date';
+
+  @override
+  String get headerToday => 'Today';
+
+  @override
+  String get headerYesterday => 'Yesterday';
+
+  @override
+  String get btnCancelOrder => 'Cancel Order';
+
+  @override
+  String get statusCancelledByBuyer => 'CANCELLED (BY YOU)';
+
+  @override
+  String get dialogCancelTitle => 'Cancel Order?';
+
+  @override
+  String get dialogCancelContent =>
+      'Are you sure you want to cancel this order?';
+
+  @override
+  String get msgOrderCancelled => 'Order cancelled successfully';
 }

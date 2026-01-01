@@ -148,5 +148,14 @@
   "vehBike": "Motorbike",
   "districtsSelected": "Districts Selected",
   "titleChooseRole": "Choose your Role",
-  "subtitleHowToUse": "How will you use FarmNet?"
+  "subtitleHowToUse": "How will you use FarmNet?",
+  "searchOrdersHint": "Search by item name...",
+  "filterDate": "Filter by Date",
+  "headerToday": "Today",
+  "headerYesterday": "Yesterday",
+  "btnCancelOrder": "Cancel Order",
+  "statusCancelledByBuyer": "CANCELLED (BY YOU)",
+  "dialogCancelTitle": "Cancel Order?",
+  "dialogCancelContent": "Are you sure you want to cancel this order?",
+  "msgOrderCancelled": "Order cancelled successfully"
 }

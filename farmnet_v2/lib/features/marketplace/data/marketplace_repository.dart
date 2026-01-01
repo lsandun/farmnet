@@ -175,6 +175,20 @@ class MarketplaceRepository {
       'activeCount': activeCount,
     };
   }
+
+  // 9. Get Buyer Orders (My Orders)
+  Future<List<Map<String, dynamic>>> getMyOrders() async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return [];
+
+    final response = await _supabase
+        .from('orders')
+        .select('*, listings(*), profiles:farmer_id(*), user_addresses:delivery_address_id(*)')
+        .eq('buyer_id', user.id)
+        .order('created_at', ascending: false);
+    
+    return List<Map<String, dynamic>>.from(response);
+  }
 }
 
 final marketplaceRepositoryProvider = Provider<MarketplaceRepository>((ref) {

@@ -461,4 +461,32 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get subtitleHowToUse => 'ඔබ FarmNet භාවිතා කරන්නේ කෙසේද?';
+
+  @override
+  String get searchOrdersHint => 'විකුණුම් නාමය අනුව සොයන්න...';
+
+  @override
+  String get filterDate => 'දිනය අනුව';
+
+  @override
+  String get headerToday => 'අද';
+
+  @override
+  String get headerYesterday => 'ඊයේ';
+
+  @override
+  String get btnCancelOrder => 'ඇණවුම අවලංගු කරන්න';
+
+  @override
+  String get statusCancelledByBuyer => 'අවලංගු කරන ලදී (ඔබ)';
+
+  @override
+  String get dialogCancelTitle => 'ඇණවුම අවලංගු කරනවාද?';
+
+  @override
+  String get dialogCancelContent =>
+      'ඔබට මෙම ඇණවුම අවලංගු කිරීමට අවශ්‍ය බව විශ්වාසද?';
+
+  @override
+  String get msgOrderCancelled => 'ඇණවුම අවලංගු කරන ලදී';
 }

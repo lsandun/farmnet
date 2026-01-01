@@ -148,5 +148,14 @@
   "vehBike": "යතුරුපැදිය",
   "districtsSelected": "දිස්ත්‍රික්ක තෝරා ඇත",
   "titleChooseRole": "ඔබගේ කාර්යභාරය තෝරන්න",
-  "subtitleHowToUse": "ඔබ FarmNet භාවිතා කරන්නේ කෙසේද?"
+  "subtitleHowToUse": "ඔබ FarmNet භාවිතා කරන්නේ කෙසේද?",
+  "searchOrdersHint": "විකුණුම් නාමය අනුව සොයන්න...",
+  "filterDate": "දිනය අනුව",
+  "headerToday": "අද",
+  "headerYesterday": "ඊයේ",
+  "btnCancelOrder": "ඇණවුම අවලංගු කරන්න",
+  "statusCancelledByBuyer": "අවලංගු කරන ලදී (ඔබ)",
+  "dialogCancelTitle": "ඇණවුම අවලංගු කරනවාද?",
+  "dialogCancelContent": "ඔබට මෙම ඇණවුම අවලංගු කිරීමට අවශ්‍ය බව විශ්වාසද?",
+  "msgOrderCancelled": "ඇණවුම අවලංගු කරන ලදී"
 }

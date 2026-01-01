@@ -148,5 +148,14 @@
   "vehBike": "மோட்டார் சைக்கிள்",
   "districtsSelected": "மாவட்டங்கள்",
   "titleChooseRole": "உங்கள் பங்கைத் தேர்வுசெய்க",
-  "subtitleHowToUse": "FarmNet ஐ எவ்வாறு பயன்படுத்துவீர்கள்?"
+  "subtitleHowToUse": "FarmNet ஐ எவ்வாறு பயன்படுத்துவீர்கள்?",
+  "searchOrdersHint": "பொருள் பெயர் மூலம் தேடவும்...",
+  "filterDate": "தேதி வாரியாக",
+  "headerToday": "இன்று",
+  "headerYesterday": "நேற்று",
+  "btnCancelOrder": "ஆர்டரை ரத்துசெய்",
+  "statusCancelledByBuyer": "ரத்து செய்யப்பட்டது (நீங்கள்)",
+  "dialogCancelTitle": "ஆர்டரை ரத்து செய்யவா?",
+  "dialogCancelContent": "நிச்சயமாக ரத்து செய்ய விரும்புகிறீர்களா?",
+  "msgOrderCancelled": "ஆர்டர் ரத்து செய்யப்பட்டது"
 }

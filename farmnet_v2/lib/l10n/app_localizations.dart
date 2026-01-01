@@ -999,6 +999,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How will you use FarmNet?'**
   String get subtitleHowToUse;
+
+  /// No description provided for @searchOrdersHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by item name...'**
+  String get searchOrdersHint;
+
+  /// No description provided for @filterDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Filter by Date'**
+  String get filterDate;
+
+  /// No description provided for @headerToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get headerToday;
+
+  /// No description provided for @headerYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get headerYesterday;
+
+  /// No description provided for @btnCancelOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Order'**
+  String get btnCancelOrder;
+
+  /// No description provided for @statusCancelledByBuyer.
+  ///
+  /// In en, this message translates to:
+  /// **'CANCELLED (BY YOU)'**
+  String get statusCancelledByBuyer;
+
+  /// No description provided for @dialogCancelTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Order?'**
+  String get dialogCancelTitle;
+
+  /// No description provided for @dialogCancelContent.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to cancel this order?'**
+  String get dialogCancelContent;
+
+  /// No description provided for @msgOrderCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Order cancelled successfully'**
+  String get msgOrderCancelled;
 }
 
 class _AppLocalizationsDelegate
