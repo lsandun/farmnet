@@ -1,5 +1,12 @@
 # FarmNet - Direct Farm-to-Consumer Marketplace 🚜📱
 
+## App interface preview
+
+![FarmNet buyer, farmer and transporter interface preview](docs/images/farmnet-app-ui-preview.svg)
+
+> **Preview note:** This illustration is based on the Flutter buyer marketplace, farmer dashboard and transporter jobs screens. Product names, prices, locations and counts are fictional placeholders, not live backend data or screenshots from a running device.
+
+
 **FarmNet** is a comprehensive full-stack digital platform connecting Farmers, Buyers, and Transporters in a seamless agricultural ecosystem. It empowers farmers to list their produce, enables buyers to purchase fresh goods directly, and facilitates transporters to manage logistics efficiently.
 
 ---
