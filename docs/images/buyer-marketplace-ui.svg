@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f3f6f2"/>
+  <rect x="38" y="34" width="1364" height="832" rx="28" fill="#fff" stroke="#e1e9e2"/>
+  <rect x="38" y="34" width="1364" height="126" rx="28" fill="#247A45" stroke="none"/>
+  <rect x="38" y="120" width="1364" height="40" fill="#247A45"/>
+  <text x="82" y="91" font-family="Inter,Arial,sans-serif" font-size="40" fill="#fff" font-weight="700" text-anchor="start">FarmNet</text>
+  <text x="84" y="130" font-family="Inter,Arial,sans-serif" font-size="18" fill="#e2f1e5" font-weight="500" text-anchor="start">BUYER EXPERIENCE / Discover and order fresh produce</text>
+  <rect x="90" y="190" width="490" height="615" rx="35" fill="#17221b" stroke="none"/>
+  <rect x="105" y="205" width="460" height="585" rx="27" fill="#fcfdfc" stroke="none"/>
+  <rect x="285" y="214" width="100" height="8" rx="4" fill="#24362b" stroke="none"/>
+  <text x="135" y="264" font-family="Inter,Arial,sans-serif" font-size="25" fill="#173d2a" font-weight="700" text-anchor="start">Marketplace</text>
+  <text x="525" y="263" font-family="Inter,Arial,sans-serif" font-size="19" fill="#247A45" font-weight="700" text-anchor="middle">•••</text>
+  
+  <rect x="130" y="290" width="410" height="48" rx="12" fill="#f1f6f2" stroke="#dfe8df"/>
+  <text x="150" y="321" font-family="Inter,Arial,sans-serif" font-size="16" fill="#87938a" font-weight="400" text-anchor="start">Search vegetables, fruits...</text>
+  <rect x="130" y="352" width="124" height="36" rx="14" fill="#eaf4ec" stroke="none"/><text x="192" y="376" font-family="Inter,Arial,sans-serif" font-size="14" fill="#25643b" font-weight="700" text-anchor="middle">All districts</text>
+  <rect x="264" y="352" width="112" height="36" rx="14" fill="#eaf2ff" stroke="none"/><text x="320" y="376" font-family="Inter,Arial,sans-serif" font-size="14" fill="#315e91" font-weight="700" text-anchor="middle">Filter</text>
+  <text x="132" y="426" font-family="Inter,Arial,sans-serif" font-size="17" fill="#26392d" font-weight="700" text-anchor="start">Fresh picks near you</text>
+  <rect x="130" y="445" width="196" height="145" rx="13" fill="#fff" stroke="#e3eae4"/><rect x="139" y="454" width="178" height="70" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="228" cy="489" r="28" fill="#d95b45"/>
+      <text x="144" y="548" font-family="Inter,Arial,sans-serif" font-size="15" fill="#293c30" font-weight="700" text-anchor="start">Tomatoes</text>
+      <text x="144" y="569" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 450 / kg</text>
+      <text x="144" y="585" font-family="Inter,Arial,sans-serif" font-size="12" fill="#77867b" font-weight="400" text-anchor="start">Ampara</text>
+    <rect x="340" y="445" width="196" height="145" rx="13" fill="#fff" stroke="#e3eae4"/><rect x="349" y="454" width="178" height="70" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="438" cy="489" r="28" fill="#e58b32"/>
+      <text x="354" y="548" font-family="Inter,Arial,sans-serif" font-size="15" fill="#293c30" font-weight="700" text-anchor="start">Pumpkin</text>
+      <text x="354" y="569" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 320 / kg</text>
+      <text x="354" y="585" font-family="Inter,Arial,sans-serif" font-size="12" fill="#77867b" font-weight="400" text-anchor="start">Polonnaruwa</text>
+    <rect x="130" y="600" width="196" height="145" rx="13" fill="#fff" stroke="#e3eae4"/><rect x="139" y="609" width="178" height="70" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="228" cy="644" r="28" fill="#e5b64c"/>
+      <text x="144" y="703" font-family="Inter,Arial,sans-serif" font-size="15" fill="#293c30" font-weight="700" text-anchor="start">Mango</text>
+      <text x="144" y="724" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 680 / kg</text>
+      <text x="144" y="740" font-family="Inter,Arial,sans-serif" font-size="12" fill="#77867b" font-weight="400" text-anchor="start">Jaffna</text>
+    <rect x="340" y="600" width="196" height="145" rx="13" fill="#fff" stroke="#e3eae4"/><rect x="349" y="609" width="178" height="70" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="438" cy="644" r="28" fill="#5a9e57"/>
+      <text x="354" y="703" font-family="Inter,Arial,sans-serif" font-size="15" fill="#293c30" font-weight="700" text-anchor="start">Green leaves</text>
+      <text x="354" y="724" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 250 / kg</text>
+      <text x="354" y="740" font-family="Inter,Arial,sans-serif" font-size="12" fill="#77867b" font-weight="400" text-anchor="start">Kandy</text>
+    
+  <rect x="635" y="190" width="720" height="615" rx="22" fill="#fafcfa" stroke="#e3ebe4"/>
+  <text x="685" y="254" font-family="Inter,Arial,sans-serif" font-size="17" fill="#247A45" font-weight="700" text-anchor="start">BUYER EXPERIENCE / DISCOVER AND ORDER FRESH PRODUCE</text>
+  <text x="685" y="315" font-family="Inter,Arial,sans-serif" font-size="35" fill="#1d3526" font-weight="700" text-anchor="start">Buyer Marketplace</text>
+  
+    <circle cx="748" cy="430" r="19" fill="#247A45"/>
+    <text x="748" y="436" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+    <text x="790" y="426" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Search and browse</text>
+    <text x="790" y="458" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Search produce and view listing cards.</text>
+  
+    <circle cx="748" cy="530" r="19" fill="#247A45"/>
+    <text x="748" y="536" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+    <text x="790" y="526" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Filter listings</text>
+    <text x="790" y="558" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">District, price range, quantity and sorting.</text>
+  
+    <circle cx="748" cy="630" r="19" fill="#247A45"/>
+    <text x="748" y="636" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+    <text x="790" y="626" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Listing details</text>
+    <text x="790" y="658" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Open a card to view individual produce details.</text>
+  
+  <text x="720" y="842" font-family="Inter,Arial,sans-serif" font-size="15" fill="#718178" font-weight="400" text-anchor="middle">CONCEPTUAL UI PREVIEW • Based on the repository's source code; not a captured running-app screenshot.</text>
+  </svg>
