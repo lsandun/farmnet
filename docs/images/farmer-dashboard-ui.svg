@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f3f6f2"/>
+  <rect x="38" y="34" width="1364" height="832" rx="28" fill="#fff" stroke="#e1e9e2"/>
+  <rect x="38" y="34" width="1364" height="126" rx="28" fill="#247A45" stroke="none"/>
+  <rect x="38" y="120" width="1364" height="40" fill="#247A45"/>
+  <text x="82" y="91" font-family="Inter,Arial,sans-serif" font-size="40" fill="#fff" font-weight="700" text-anchor="start">FarmNet</text>
+  <text x="84" y="130" font-family="Inter,Arial,sans-serif" font-size="18" fill="#e2f1e5" font-weight="500" text-anchor="start">FARMER EXPERIENCE / Overview of farm activity</text>
+  <rect x="90" y="190" width="490" height="615" rx="35" fill="#17221b" stroke="none"/>
+  <rect x="105" y="205" width="460" height="585" rx="27" fill="#fcfdfc" stroke="none"/>
+  <rect x="285" y="214" width="100" height="8" rx="4" fill="#24362b" stroke="none"/>
+  <text x="135" y="264" font-family="Inter,Arial,sans-serif" font-size="25" fill="#173d2a" font-weight="700" text-anchor="start">Farmer Dashboard</text>
+  <text x="525" y="263" font-family="Inter,Arial,sans-serif" font-size="19" fill="#247A45" font-weight="700" text-anchor="middle">•••</text>
+  
+  <text x="132" y="302" font-family="Inter,Arial,sans-serif" font-size="20" fill="#245b37" font-weight="700" text-anchor="start">Hello, Farmer</text>
+  <text x="132" y="328" font-family="Inter,Arial,sans-serif" font-size="14" fill="#7a897e" font-weight="400" text-anchor="start">Welcome back to your farm!</text>
+  <rect x="130" y="355" width="128" height="78" rx="12" fill="#eaf2ff" stroke="none"/><text x="142" y="382" font-family="Inter,Arial,sans-serif" font-size="13" fill="#2d67a3" font-weight="700" text-anchor="start">Active</text><text x="142" y="419" font-family="Inter,Arial,sans-serif" font-size="28" fill="#2d67a3" font-weight="700" text-anchor="start">12</text><rect x="268" y="355" width="128" height="78" rx="12" fill="#fff3e3" stroke="none"/><text x="280" y="382" font-family="Inter,Arial,sans-serif" font-size="13" fill="#b77921" font-weight="700" text-anchor="start">Pending</text><text x="280" y="419" font-family="Inter,Arial,sans-serif" font-size="28" fill="#b77921" font-weight="700" text-anchor="start">04</text><rect x="406" y="355" width="128" height="78" rx="12" fill="#e8f5ea" stroke="none"/><text x="418" y="382" font-family="Inter,Arial,sans-serif" font-size="13" fill="#287546" font-weight="700" text-anchor="start">Completed</text><text x="418" y="419" font-family="Inter,Arial,sans-serif" font-size="28" fill="#287546" font-weight="700" text-anchor="start">28</text>
+  <text x="132" y="478" font-family="Inter,Arial,sans-serif" font-size="17" fill="#26392d" font-weight="700" text-anchor="start">Incoming Requests</text>
+  <rect x="130" y="498" width="410" height="76" rx="12" fill="#fff" stroke="#e2e9e3"/>
+      <circle cx="165" cy="536" r="20" fill="#d9624d"/>
+      <text x="200" y="530" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Tomatoes</text><text x="200" y="554" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">20 kg</text>
+      <rect x="420" y="520" width="102" height="30" rx="9" fill="#fff4e5" stroke="none"/><text x="471" y="540" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9a671b" font-weight="700" text-anchor="middle">Pending</text><rect x="130" y="586" width="410" height="76" rx="12" fill="#fff" stroke="#e2e9e3"/>
+      <circle cx="165" cy="624" r="20" fill="#5b9b52"/>
+      <text x="200" y="618" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Green beans</text><text x="200" y="642" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">10 kg</text>
+      <rect x="420" y="608" width="102" height="30" rx="9" fill="#fff4e5" stroke="none"/><text x="471" y="628" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9a671b" font-weight="700" text-anchor="middle">Pending</text><rect x="130" y="674" width="410" height="76" rx="12" fill="#fff" stroke="#e2e9e3"/>
+      <circle cx="165" cy="712" r="20" fill="#d98c3d"/>
+      <text x="200" y="706" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Pumpkin</text><text x="200" y="730" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">35 kg</text>
+      <rect x="420" y="696" width="102" height="30" rx="9" fill="#fff4e5" stroke="none"/><text x="471" y="716" font-family="Inter,Arial,sans-serif" font-size="12" fill="#9a671b" font-weight="700" text-anchor="middle">Pending</text>
+  <rect x="130" y="774" width="410" height="1" rx="0" fill="#dfe7e0" stroke="none"/>
+  <rect x="635" y="190" width="720" height="615" rx="22" fill="#fafcfa" stroke="#e3ebe4"/>
+  <text x="685" y="254" font-family="Inter,Arial,sans-serif" font-size="17" fill="#247A45" font-weight="700" text-anchor="start">FARMER EXPERIENCE / OVERVIEW OF FARM ACTIVITY</text>
+  <text x="685" y="315" font-family="Inter,Arial,sans-serif" font-size="35" fill="#1d3526" font-weight="700" text-anchor="start">Farmer Dashboard</text>
+  
+    <circle cx="748" cy="430" r="19" fill="#247A45"/>
+    <text x="748" y="436" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+    <text x="790" y="426" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Activity overview</text>
+    <text x="790" y="458" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Active listings, pending and completed order counts.</text>
+  
+    <circle cx="748" cy="530" r="19" fill="#247A45"/>
+    <text x="748" y="536" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+    <text x="790" y="526" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Incoming requests</text>
+    <text x="790" y="558" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Recent buyer orders and their statuses.</text>
+  
+    <circle cx="748" cy="630" r="19" fill="#247A45"/>
+    <text x="748" y="636" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+    <text x="790" y="626" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Quick navigation</text>
+    <text x="790" y="658" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Dashboard, My Stock, Orders and Profile tabs.</text>
+  
+  <text x="720" y="842" font-family="Inter,Arial,sans-serif" font-size="15" fill="#718178" font-weight="400" text-anchor="middle">CONCEPTUAL UI PREVIEW • Based on the repository's source code; not a captured running-app screenshot.</text>
+  </svg>
