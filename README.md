@@ -1,13 +1,44 @@
 # FarmNet - Direct Farm-to-Consumer Marketplace 🚜📱
 
-## App interface preview
+**FarmNet** is a full-stack digital platform connecting Farmers, Buyers, and Transporters. Farmers can publish produce listings, buyers can discover and order fresh goods, and transporters can find delivery work and manage assigned deliveries.
 
-![FarmNet buyer, farmer and transporter interface preview](docs/images/farmnet-app-ui-preview.svg)
+---
 
-> **Preview note:** This illustration is based on the Flutter buyer marketplace, farmer dashboard and transporter jobs screens. Product names, prices, locations and counts are fictional placeholders, not live backend data or screenshots from a running device.
+## 📱 Application UI Preview
 
+The repository contains separate role-based Flutter experiences. The previews below are separated by user role so visitors can quickly understand the workflows.
 
-**FarmNet** is a comprehensive full-stack digital platform connecting Farmers, Buyers, and Transporters in a seamless agricultural ecosystem. It empowers farmers to list their produce, enables buyers to purchase fresh goods directly, and facilitates transporters to manage logistics efficiently.
+### Buyer – Marketplace
+
+![FarmNet buyer marketplace UI preview](docs/images/buyer-marketplace-ui.svg)
+
+Buyers can browse produce listings, search by product name, and apply district, price, quantity, and sorting filters.
+
+### Farmer – Dashboard
+
+![FarmNet farmer dashboard UI preview](docs/images/farmer-dashboard-ui.svg)
+
+The dashboard provides an overview of active listings, pending orders, completed orders, and incoming buyer requests.
+
+### Farmer – My Stock
+
+![FarmNet farmer stock management UI preview](docs/images/farmer-my-stock-ui.svg)
+
+Farmers can review their produce listings, quantities, prices, availability status, and add new listings.
+
+### Transporter – Find Jobs
+
+![FarmNet transporter find jobs UI preview](docs/images/transporter-find-jobs-ui.svg)
+
+Transporters can browse available delivery jobs and filter them by pickup or delivery district.
+
+### Transporter – My Deliveries
+
+![FarmNet transporter deliveries UI preview](docs/images/transporter-my-deliveries-ui.svg)
+
+A separate delivery view lists assigned work and its pickup, delivery, and status information.
+
+> **Preview note:** These are conceptual UI illustrations created from the repository's Flutter source code. They are not screenshots captured from a running device. Sample product names, prices, locations, counts, and statuses are illustrative placeholders.
 
 ---
 
@@ -32,19 +63,19 @@
 ### 👨‍🌾 For Farmers
 - **Manage Listings:** Create, edit, and delete produce listings with images and prices.
 - **Enhanced Order Management:**
-    -   **Visual Dashboard:** View incoming orders in a clean, visual list with product images and status tags.
-    -   **Detail View:** Click to see full order details, including buyer contact info, and manage order status (e.g., "Mark as Ready").
+    - **Visual Dashboard:** View incoming orders in a clean, visual list with product images and status tags.
+    - **Detail View:** Open full order details, including buyer contact information, and manage order status.
 - **My Reviews Dashboard:**
-    -   **Performance Overview:** View your **Overall Star Score** and total review count at a glance.
-    -   **Interactive Reviews:** Expandable review cards showing product details, buyer photos, and comments.
-    -   **Reply System:** Directly reply to buyer reviews from the app.
+    - **Performance Overview:** View overall star score and total review count.
+    - **Interactive Reviews:** Expandable review cards showing product details, buyer photos, and comments.
+    - **Reply System:** Reply directly to buyer reviews.
 
 ### 🛒 For Buyers
 - **Marketplace:** Browse fresh produce by category, district, or price.
 - **Advanced Search:** Filter listings by location, price range, and quantity.
 - **Ordering:** Place direct orders with quantity selection and delivery address.
-- **Detailed Reviews:** Rate farmers, write comments, **upload photos**, and see the specific **product ordered** in reviews.
-- **Social Features:** Like helpful reviews and see farmer replies.
+- **Detailed Reviews:** Rate farmers, write comments, upload photos, and see the product ordered in reviews.
+- **Social Features:** Like helpful reviews and view farmer replies.
 
 ### 🚚 For Transporters
 - **Job Board:** View available transport jobs based on location.
@@ -63,7 +94,7 @@ erDiagram
     USERS ||--o| FARMER_PROFILES : "1:1"
     USERS ||--o| BUYER_PROFILES : "1:1"
     USERS ||--o| TRANSPORTER_PROFILES : "1:1"
-    
+
     USERS {
         bigint id PK
         string name
@@ -73,8 +104,8 @@ erDiagram
     }
 
     CATEGORIES ||--o{ LISTINGS : "contains"
-    
     USERS ||--o{ LISTINGS : "posts (as farmer)"
+
     LISTINGS {
         bigint id PK
         bigint farmer_id FK
@@ -86,6 +117,7 @@ erDiagram
 
     USERS ||--o{ ORDERS : "places (as buyer)"
     LISTINGS ||--o{ ORDERS : "ordered in"
+
     ORDERS {
         bigint id PK
         bigint buyer_id FK
@@ -114,7 +146,7 @@ erDiagram
 
 ## 🛠️ Installation & Setup Guide
 
-### prerequisites
+### Prerequisites
 - **PHP** >= 8.2
 - **Composer**
 - **Flutter SDK**
@@ -122,82 +154,82 @@ erDiagram
 
 ### 1. Backend Setup (Laravel)
 
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/yourusername/farmnet.git
-    cd farmnet
-    ```
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/lsandun/farmnet.git
+   cd farmnet
+   ```
 
-2.  **Install PHP Dependencies:**
-    ```powershell
-    composer install
-    ```
+2. Install PHP dependencies:
+   ```bash
+   composer install
+   ```
 
-3.  **Environment Configuration:**
-    -   Copy `.env.example` to `.env`.
-    -   Update database credentials in `.env`:
-        ```env
-        DB_CONNECTION=mysql
-        DB_HOST=127.0.0.1
-        DB_PORT=3306
-        DB_DATABASE=farmnet
-        DB_USERNAME=root
-        DB_PASSWORD=
-        ```
+3. Configure environment:
+   - Copy `.env.example` to `.env`.
+   - Update database credentials in `.env`.
 
-4.  **Generate App Key:**
-    ```powershell
-    php artisan key:generate
-    ```
+   ```env
+   DB_CONNECTION=mysql
+   DB_HOST=127.0.0.1
+   DB_PORT=3306
+   DB_DATABASE=farmnet
+   DB_USERNAME=root
+   DB_PASSWORD=
+   ```
 
-5.  **Run Migrations:**
-    ```powershell
-    php artisan migrate
-    ```
+4. Generate the application key:
+   ```bash
+   php artisan key:generate
+   ```
 
-6.  **Link Storage:**
-    ```powershell
-    php artisan storage:link
-    ```
+5. Run migrations:
+   ```bash
+   php artisan migrate
+   ```
 
-7.  **Start Server:**
-    ```powershell
-    php artisan serve
-    ```
-    *Server will start at `http://127.0.0.1:8000`*
+6. Link storage:
+   ```bash
+   php artisan storage:link
+   ```
+
+7. Start the backend:
+   ```bash
+   php artisan serve
+   ```
+
+   Server: `http://127.0.0.1:8000`
 
 ### 2. Frontend Setup (Flutter)
 
-1.  **Navigate to App Directory:**
-    ```bash
-    cd farmnet_app
-    ```
+1. Navigate to the Flutter app directory:
+   ```bash
+   cd farmnet_app
+   ```
 
-2.  **Install Dependencies:**
-    ```bash
-    flutter pub get
-    ```
+2. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
 
-3.  **Run the App:**
-    -   **Windows:**
-        ```bash
-        flutter run -d windows
-        ```
-    -   **Android/iOS:** Connect device and run `flutter run`.
+3. Run the application:
+   ```bash
+   flutter run
+   ```
 
 ---
 
 ## 🧪 Testing
 
-### Login Credentials (Demo)
-You can register new users via the app or use seeded data locally:
+### Demo Accounts
+You can register new users or use seeded data in your local environment:
 - **Farmer:** `farmer@example.com` / `password`
 - **Buyer:** `buyer@example.com` / `password`
 
 ### Review Features
-1.  **Upload Images:** Select up to 3 images when reviewing an order.
-2.  **Like Review:** Tap the thumb icon on a review in the Farmer Profile.
-3.  **Reply:** Login as a Farmer to reply to reviews on your profile.
+1. Select up to 3 images when reviewing an order.
+2. Like a review from a farmer profile.
+3. Log in as a farmer to reply to reviews on the profile.
 
 ---
 
