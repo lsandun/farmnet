@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900">
+  <rect width="1440" height="900" fill="#f3f6f2"/>
+  <rect x="38" y="34" width="1364" height="832" rx="28" fill="#fff" stroke="#e1e9e2"/>
+  <rect x="38" y="34" width="1364" height="126" rx="28" fill="#247A45" stroke="none"/>
+  <rect x="38" y="120" width="1364" height="40" fill="#247A45"/>
+  <text x="82" y="91" font-family="Inter,Arial,sans-serif" font-size="40" fill="#fff" font-weight="700" text-anchor="start">FarmNet</text>
+  <text x="84" y="130" font-family="Inter,Arial,sans-serif" font-size="18" fill="#e2f1e5" font-weight="500" text-anchor="start">FARMER EXPERIENCE / Manage harvest listings</text>
+  <rect x="90" y="190" width="490" height="615" rx="35" fill="#17221b" stroke="none"/>
+  <rect x="105" y="205" width="460" height="585" rx="27" fill="#fcfdfc" stroke="none"/>
+  <rect x="285" y="214" width="100" height="8" rx="4" fill="#24362b" stroke="none"/>
+  <text x="135" y="264" font-family="Inter,Arial,sans-serif" font-size="25" fill="#173d2a" font-weight="700" text-anchor="start">My Stock</text>
+  <text x="525" y="263" font-family="Inter,Arial,sans-serif" font-size="19" fill="#247A45" font-weight="700" text-anchor="middle">•••</text>
+  
+  <text x="132" y="302" font-family="Inter,Arial,sans-serif" font-size="18" fill="#26392d" font-weight="700" text-anchor="start">Your produce listings</text>
+  <text x="132" y="328" font-family="Inter,Arial,sans-serif" font-size="14" fill="#7a897e" font-weight="400" text-anchor="start">Manage quantities, prices and listing status.</text>
+  <rect x="130" y="354" width="410" height="112" rx="12" fill="#fff" stroke="#e2e9e3"/><rect x="143" y="364" width="110" height="92" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="198" cy="410" r="27" fill="#d95b45"/>
+      <text x="270" y="386" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Fresh Tomatoes</text><text x="270" y="411" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">45 kg available</text><text x="270" y="437" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 450 / kg</text>
+      <rect x="437" y="426" width="90" height="26" rx="8" fill="#e8f5ea" stroke="none"/>
+      <text x="482" y="445" font-family="Inter,Arial,sans-serif" font-size="11" fill="#287546" font-weight="700" text-anchor="middle">Active</text><rect x="130" y="482" width="410" height="112" rx="12" fill="#fff" stroke="#e2e9e3"/><rect x="143" y="492" width="110" height="92" rx="10" fill="#eaf2e8" stroke="none"/>
+      <circle cx="198" cy="538" r="27" fill="#e58b32"/>
+      <text x="270" y="514" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Pumpkin Harvest</text><text x="270" y="539" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">80 kg available</text><text x="270" y="565" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 320 / kg</text>
+      <rect x="437" y="554" width="90" height="26" rx="8" fill="#e8f5ea" stroke="none"/>
+      <text x="482" y="573" font-family="Inter,Arial,sans-serif" font-size="11" fill="#287546" font-weight="700" text-anchor="middle">Active</text><rect x="130" y="610" width="410" height="112" rx="12" fill="#fff" stroke="#e2e9e3"/><rect x="143" y="620" width="110" height="92" rx="10" fill="#f1f2f1" stroke="none"/>
+      <circle cx="198" cy="666" r="27" fill="#e5b64c"/>
+      <text x="270" y="642" font-family="Inter,Arial,sans-serif" font-size="15" fill="#2b4032" font-weight="700" text-anchor="start">Seasonal Mangoes</text><text x="270" y="667" font-family="Inter,Arial,sans-serif" font-size="13" fill="#75847a" font-weight="400" text-anchor="start">25 kg available</text><text x="270" y="693" font-family="Inter,Arial,sans-serif" font-size="14" fill="#287a45" font-weight="700" text-anchor="start">LKR 680 / kg</text>
+      <rect x="437" y="682" width="90" height="26" rx="8" fill="#f0f0f0" stroke="none"/>
+      <text x="482" y="701" font-family="Inter,Arial,sans-serif" font-size="11" fill="#68756c" font-weight="700" text-anchor="middle">Paused</text>
+  <rect x="130" y="755" width="410" height="40" rx="10" fill="#247a45" stroke="none"/><text x="335" y="781" font-family="Inter,Arial,sans-serif" font-size="15" fill="#fff" font-weight="700" text-anchor="middle">+  Add new listing</text>
+  <rect x="635" y="190" width="720" height="615" rx="22" fill="#fafcfa" stroke="#e3ebe4"/>
+  <text x="685" y="254" font-family="Inter,Arial,sans-serif" font-size="17" fill="#247A45" font-weight="700" text-anchor="start">FARMER EXPERIENCE / MANAGE HARVEST LISTINGS</text>
+  <text x="685" y="315" font-family="Inter,Arial,sans-serif" font-size="35" fill="#1d3526" font-weight="700" text-anchor="start">Farmer – My Stock</text>
+  
+    <circle cx="748" cy="430" r="19" fill="#247A45"/>
+    <text x="748" y="436" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">1</text>
+    <text x="790" y="426" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Listing cards</text>
+    <text x="790" y="458" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Product image, title, quantity and price per unit.</text>
+  
+    <circle cx="748" cy="530" r="19" fill="#247A45"/>
+    <text x="748" y="536" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">2</text>
+    <text x="790" y="526" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Availability status</text>
+    <text x="790" y="558" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">View active or paused produce listings.</text>
+  
+    <circle cx="748" cy="630" r="19" fill="#247A45"/>
+    <text x="748" y="636" font-family="Inter,Arial,sans-serif" font-size="17" fill="#fff" font-weight="700" text-anchor="middle">3</text>
+    <text x="790" y="626" font-family="Inter,Arial,sans-serif" font-size="22" fill="#26392d" font-weight="700" text-anchor="start">Add harvest</text>
+    <text x="790" y="658" font-family="Inter,Arial,sans-serif" font-size="17" fill="#68786d" font-weight="400" text-anchor="start">Publish another produce listing from the stock tab.</text>
+  
+  <text x="720" y="842" font-family="Inter,Arial,sans-serif" font-size="15" fill="#718178" font-weight="400" text-anchor="middle">CONCEPTUAL UI PREVIEW • Based on the repository's source code; not a captured running-app screenshot.</text>
+  </svg>
